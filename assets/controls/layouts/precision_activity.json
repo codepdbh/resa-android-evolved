@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "id": "precision_activity",
+  "reference_height": 540,
+  "label": "Actividad de precisión",
+  "controls": [
+    {
+      "action": "pause",
+      "anchor": "right",
+      "x": 61,
+      "y": 56,
+      "size": 46,
+      "hit": 54,
+      "widget": "button"
+    },
+    {
+      "action": "power",
+      "anchor": "left",
+      "x": 120,
+      "y": 431,
+      "size": 82,
+      "hit": 90,
+      "widget": "slider"
+    },
+    {
+      "action": "confirm",
+      "anchor": "right",
+      "x": 70,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "cancel",
+      "anchor": "right",
+      "x": 147,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "billiards",
+      "anchor": "right",
+      "x": 224,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "cue"
+    },
+    {
+      "action": "basketball",
+      "anchor": "right",
+      "x": 70,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "ball"
+    },
+    {
+      "action": "zoom_in",
+      "anchor": "right",
+      "x": 147,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "zoom_out",
+      "anchor": "right",
+      "x": 224,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "id": "combat",
+  "reference_height": 540,
+  "label": "Combate",
+  "controls": [
+    {
+      "action": "pause",
+      "anchor": "right",
+      "x": 61,
+      "y": 56,
+      "size": 46,
+      "hit": 54,
+      "widget": "button"
+    },
+    {
+      "action": "move_stick",
+      "anchor": "left",
+      "x": 115,
+      "y": 419,
+      "size": 102,
+      "hit": 116,
+      "widget": "stick"
+    },
+    {
+      "action": "fire",
+      "anchor": "right",
+      "x": 70,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "ranged"
+    },
+    {
+      "action": "aim",
+      "anchor": "right",
+      "x": 147,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "ranged"
+    },
+    {
+      "action": "jump",
+      "anchor": "right",
+      "x": 224,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "melee",
+      "anchor": "right",
+      "x": 70,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "unarmed"
+    },
+    {
+      "action": "block",
+      "anchor": "right",
+      "x": 147,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "unarmed"
+    },
+    {
+      "action": "crouch",
+      "anchor": "right",
+      "x": 224,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "weapon_next",
+      "anchor": "right",
+      "x": 70,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "weapon_previous",
+      "anchor": "right",
+      "x": 147,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "reload",
+      "anchor": "right",
+      "x": 224,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "reloadable"
+    },
+    {
+      "action": "target_next",
+      "anchor": "right",
+      "x": 70,
+      "y": 235,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "lock_on"
+    },
+    {
+      "action": "target_previous",
+      "anchor": "right",
+      "x": 147,
+      "y": 235,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "lock_on"
+    },
+    {
+      "action": "target_lock",
+      "anchor": "right",
+      "x": 224,
+      "y": 235,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "lock_on"
+    },
+    {
+      "action": "photo",
+      "anchor": "right",
+      "x": 70,
+      "y": 158,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "camera_tool"
+    },
+    {
+      "action": "throw",
+      "anchor": "right",
+      "x": 147,
+      "y": 158,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "throwable"
+    },
+    {
+      "action": "attack_alt",
+      "anchor": "right",
+      "x": 224,
+      "y": 158,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "alternate"
+    },
+    {
+      "action": "camera",
+      "anchor": "right",
+      "x": 126,
+      "y": 56,
+      "size": 46,
+      "hit": 54,
+      "widget": "button"
+    },
+    {
+      "action": "camera_stick",
+      "anchor": "right",
+      "x": 360,
+      "y": 300,
+      "size": 58,
+      "hit": 66,
+      "widget": "camera",
+      "width": 136,
+      "height": 236
+    }
+  ]
+}

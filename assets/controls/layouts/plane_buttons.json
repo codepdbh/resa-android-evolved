@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "id": "plane_buttons",
+  "reference_height": 540,
+  "label": "Avión · inclinación digital",
+  "controls": [
+    {
+      "action": "pause",
+      "anchor": "right",
+      "x": 61,
+      "y": 56,
+      "size": 46,
+      "hit": 54,
+      "widget": "button"
+    },
+    {
+      "action": "roll_left",
+      "anchor": "left",
+      "x": 58,
+      "y": 397,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "roll_right",
+      "anchor": "left",
+      "x": 212,
+      "y": 397,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "pitch_up",
+      "anchor": "left",
+      "x": 135,
+      "y": 320,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "pitch_down",
+      "anchor": "left",
+      "x": 135,
+      "y": 474,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "throttle_up",
+      "anchor": "right",
+      "x": 70,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "throttle_down",
+      "anchor": "right",
+      "x": 147,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "air_brake",
+      "anchor": "right",
+      "x": 224,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "air_brakes"
+    },
+    {
+      "action": "yaw_right",
+      "anchor": "right",
+      "x": 70,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "yaw_left",
+      "anchor": "right",
+      "x": 147,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "landing_gear",
+      "anchor": "right",
+      "x": 224,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "retractable_gear"
+    },
+    {
+      "action": "exit_vehicle",
+      "anchor": "right",
+      "x": 70,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "camera",
+      "anchor": "right",
+      "x": 126,
+      "y": 56,
+      "size": 46,
+      "hit": 54,
+      "widget": "button"
+    },
+    {
+      "action": "camera_stick",
+      "anchor": "right",
+      "x": 360,
+      "y": 300,
+      "size": 58,
+      "hit": 66,
+      "widget": "camera",
+      "width": 136,
+      "height": 236
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "id": "menu",
+  "reference_height": 540,
+  "label": "Menú",
+  "controls": [
+    {
+      "action": "menu_up",
+      "anchor": "left",
+      "x": 133,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "menu_down",
+      "anchor": "left",
+      "x": 133,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "menu_left",
+      "anchor": "left",
+      "x": 56,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "menu_right",
+      "anchor": "left",
+      "x": 210,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "confirm",
+      "anchor": "right",
+      "x": 70,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "back",
+      "anchor": "right",
+      "x": 147,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "cancel",
+      "anchor": "right",
+      "x": 224,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "settings",
+      "anchor": "right",
+      "x": 70,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "edit_controls",
+      "anchor": "right",
+      "x": 147,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "save",
+      "anchor": "right",
+      "x": 224,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "save_available"
+    },
+    {
+      "action": "show_controls",
+      "anchor": "right",
+      "x": 70,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "overlay_hidden"
+    },
+    {
+      "action": "hide_controls",
+      "anchor": "right",
+      "x": 147,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "overlay_visible"
+    },
+    {
+      "action": "map",
+      "anchor": "right",
+      "x": 224,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "map_available"
+    }
+  ]
+}

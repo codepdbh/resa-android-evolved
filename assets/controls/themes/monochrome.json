@@ -1,0 +1,10 @@
+{
+  "glyph": "#FFFFFF",
+  "shell": "#151719",
+  "edge": "#DBE1E0",
+  "accent": "#FFFFFF",
+  "normal": 0.87,
+  "pressed": 1.0,
+  "selected": 0.96,
+  "disabled": 0.34
+}

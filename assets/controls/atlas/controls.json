@@ -1,0 +1,765 @@
+{
+  "texture": "controls/atlas/controls.png",
+  "size": [
+    960,
+    880
+  ],
+  "sprites": {
+    "accelerate": {
+      "x": 4,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "aim": {
+      "x": 84,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "air_brake": {
+      "x": 164,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "arcade": {
+      "x": 244,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "ascend": {
+      "x": 324,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "attack_alt": {
+      "x": 404,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "back": {
+      "x": 484,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "basketball": {
+      "x": 564,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "billiards": {
+      "x": 644,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "block": {
+      "x": 724,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "bmx_jump": {
+      "x": 804,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "boat_throttle": {
+      "x": 884,
+      "y": 4,
+      "width": 72,
+      "height": 72
+    },
+    "brake": {
+      "x": 4,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "camera": {
+      "x": 84,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "camera_reset": {
+      "x": 164,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "camera_stick": {
+      "x": 244,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "cancel": {
+      "x": 324,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "casino": {
+      "x": 404,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "climb": {
+      "x": 484,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "confirm": {
+      "x": 564,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "crouch": {
+      "x": 644,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "deploy": {
+      "x": 724,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "descend": {
+      "x": 804,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "detach": {
+      "x": 884,
+      "y": 84,
+      "width": 72,
+      "height": 72
+    },
+    "dismiss": {
+      "x": 4,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "dive": {
+      "x": 84,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "down": {
+      "x": 164,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "dpad": {
+      "x": 244,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "drop": {
+      "x": 324,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "edit_controls": {
+      "x": 404,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "enter_vehicle": {
+      "x": 484,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "exit_vehicle": {
+      "x": 564,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "fire": {
+      "x": 644,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "flight_stick": {
+      "x": 724,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "follow": {
+      "x": 804,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "fork_down": {
+      "x": 884,
+      "y": 164,
+      "width": 72,
+      "height": 72
+    },
+    "fork_up": {
+      "x": 4,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "glide": {
+      "x": 84,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "handbrake": {
+      "x": 164,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "heli_stick": {
+      "x": 244,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "hide_controls": {
+      "x": 324,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "hold": {
+      "x": 404,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "horn": {
+      "x": 484,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "hydraulics": {
+      "x": 564,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "interact": {
+      "x": 644,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "jetpack": {
+      "x": 724,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "jump": {
+      "x": 804,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "landing_gear": {
+      "x": 884,
+      "y": 244,
+      "width": 72,
+      "height": 72
+    },
+    "lean_back": {
+      "x": 4,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "lean_forward": {
+      "x": 84,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "leave_water": {
+      "x": 164,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "left": {
+      "x": 244,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "look_back": {
+      "x": 324,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "map": {
+      "x": 404,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "mechanism_down": {
+      "x": 484,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "mechanism_extend": {
+      "x": 564,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "mechanism_rotate": {
+      "x": 644,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "mechanism_up": {
+      "x": 724,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "melee": {
+      "x": 804,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "move_stick": {
+      "x": 884,
+      "y": 324,
+      "width": 72,
+      "height": 72
+    },
+    "negative_response": {
+      "x": 4,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "nitro": {
+      "x": 84,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "nozzle_down": {
+      "x": 164,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "nozzle_up": {
+      "x": 244,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "pause": {
+      "x": 324,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "pedal": {
+      "x": 404,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "pedal_fast": {
+      "x": 484,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "pedal_travel": {
+      "x": 564,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "photo": {
+      "x": 644,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "pickup": {
+      "x": 724,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "pitch_down": {
+      "x": 804,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "pitch_up": {
+      "x": 884,
+      "y": 404,
+      "width": 72,
+      "height": 72
+    },
+    "positive_response": {
+      "x": 4,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "power": {
+      "x": 84,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "radio_next": {
+      "x": 164,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "radio_previous": {
+      "x": 244,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "recruit": {
+      "x": 324,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "reload": {
+      "x": 404,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "remote": {
+      "x": 484,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "resume": {
+      "x": 564,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "reverse": {
+      "x": 644,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "rhythm": {
+      "x": 724,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "right": {
+      "x": 804,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "roll_left": {
+      "x": 884,
+      "y": 484,
+      "width": 72,
+      "height": 72
+    },
+    "roll_right": {
+      "x": 4,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "running_machine": {
+      "x": 84,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "save": {
+      "x": 164,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "settings": {
+      "x": 244,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "show_controls": {
+      "x": 324,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "skip_cutscene": {
+      "x": 404,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "slider": {
+      "x": 484,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "slider_track": {
+      "x": 564,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "speed_gauge": {
+      "x": 644,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "sprint": {
+      "x": 724,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "stay": {
+      "x": 804,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "steering_wheel": {
+      "x": 884,
+      "y": 564,
+      "width": 72,
+      "height": 72
+    },
+    "stick_base": {
+      "x": 4,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "stick_thumb": {
+      "x": 84,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "stoppie": {
+      "x": 164,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "submission": {
+      "x": 244,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "surface": {
+      "x": 324,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "swim": {
+      "x": 404,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "swim_fast": {
+      "x": 484,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "tap_alternate": {
+      "x": 564,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "tap_fast": {
+      "x": 644,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "target_lock": {
+      "x": 724,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "target_next": {
+      "x": 804,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "target_previous": {
+      "x": 884,
+      "y": 644,
+      "width": 72,
+      "height": 72
+    },
+    "throttle_down": {
+      "x": 4,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "throttle_up": {
+      "x": 84,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "throw": {
+      "x": 164,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "train_speed_down": {
+      "x": 244,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "train_speed_up": {
+      "x": 324,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "turret": {
+      "x": 404,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "up": {
+      "x": 484,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "vtol": {
+      "x": 564,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "walk": {
+      "x": 644,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "water_spray": {
+      "x": 724,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "weapon_next": {
+      "x": 804,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "weapon_previous": {
+      "x": 884,
+      "y": 724,
+      "width": 72,
+      "height": 72
+    },
+    "weights": {
+      "x": 4,
+      "y": 804,
+      "width": 72,
+      "height": 72
+    },
+    "wheelie": {
+      "x": 84,
+      "y": 804,
+      "width": 72,
+      "height": 72
+    },
+    "yaw_left": {
+      "x": 164,
+      "y": 804,
+      "width": 72,
+      "height": 72
+    },
+    "yaw_right": {
+      "x": 244,
+      "y": 804,
+      "width": 72,
+      "height": 72
+    },
+    "zoom_in": {
+      "x": 324,
+      "y": 804,
+      "width": 72,
+      "height": 72
+    },
+    "zoom_out": {
+      "x": 404,
+      "y": 804,
+      "width": 72,
+      "height": 72
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "id": "plane",
+  "reference_height": 540,
+  "label": "Avión",
+  "controls": [
+    {
+      "action": "pause",
+      "anchor": "right",
+      "x": 61,
+      "y": 56,
+      "size": 46,
+      "hit": 54,
+      "widget": "button"
+    },
+    {
+      "action": "flight_stick",
+      "anchor": "left",
+      "x": 115,
+      "y": 419,
+      "size": 102,
+      "hit": 116,
+      "widget": "stick"
+    },
+    {
+      "action": "throttle_up",
+      "anchor": "right",
+      "x": 70,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "throttle_down",
+      "anchor": "right",
+      "x": 147,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "air_brake",
+      "anchor": "right",
+      "x": 224,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "air_brakes"
+    },
+    {
+      "action": "yaw_right",
+      "anchor": "right",
+      "x": 70,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "yaw_left",
+      "anchor": "right",
+      "x": 147,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "landing_gear",
+      "anchor": "right",
+      "x": 224,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "retractable_gear"
+    },
+    {
+      "action": "exit_vehicle",
+      "anchor": "right",
+      "x": 70,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "look_back",
+      "anchor": "right",
+      "x": 147,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "aircraft_fire",
+      "anchor": "right",
+      "x": 70,
+      "y": 235,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "primary_tool"
+    },
+    {
+      "action": "aircraft_alt_fire",
+      "anchor": "right",
+      "x": 147,
+      "y": 235,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "secondary_tool"
+    },
+    {
+      "action": "target_lock",
+      "anchor": "right",
+      "x": 224,
+      "y": 235,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "lock_on"
+    },
+    {
+      "action": "camera",
+      "anchor": "right",
+      "x": 126,
+      "y": 56,
+      "size": 46,
+      "hit": 54,
+      "widget": "button"
+    },
+    {
+      "action": "camera_stick",
+      "anchor": "right",
+      "x": 360,
+      "y": 300,
+      "size": 58,
+      "hit": 66,
+      "widget": "camera",
+      "width": 136,
+      "height": 236
+    }
+  ]
+}

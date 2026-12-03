@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.22)
+project(TouchLab LANGUAGES CXX)
+
+add_library(touch_input STATIC native/input/touch_input.cpp)
+target_include_directories(touch_input PUBLIC native/input)
+target_compile_features(touch_input PUBLIC cxx_std_20)
+
+include(CTest)
+if(BUILD_TESTING AND NOT ANDROID)
+    add_executable(touch_input_test tests/touch_input_test.cpp)
+    target_link_libraries(touch_input_test PRIVATE touch_input)
+    if(MSVC)
+        target_compile_options(touch_input_test PRIVATE /UNDEBUG)
+    else()
+        target_compile_options(touch_input_test PRIVATE -UNDEBUG)
+    endif()
+    add_test(NAME touch_input COMMAND touch_input_test)
+endif()

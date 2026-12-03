@@ -1,0 +1,2938 @@
+{
+  "version": 1,
+  "theme": "olive",
+  "icons": {
+    "pause": {
+      "svg": "controls/source/svg/common/pause.svg",
+      "png": {
+        "128": "controls/png/128/pause.png",
+        "256": "controls/png/256/pause.png",
+        "512": "controls/png/512/pause.png"
+      },
+      "shape": "circle"
+    },
+    "resume": {
+      "svg": "controls/source/svg/common/resume.svg",
+      "png": {
+        "128": "controls/png/128/resume.png",
+        "256": "controls/png/256/resume.png",
+        "512": "controls/png/512/resume.png"
+      },
+      "shape": "circle"
+    },
+    "map": {
+      "svg": "controls/source/svg/common/map.svg",
+      "png": {
+        "128": "controls/png/128/map.png",
+        "256": "controls/png/256/map.png",
+        "512": "controls/png/512/map.png"
+      },
+      "shape": "circle"
+    },
+    "settings": {
+      "svg": "controls/source/svg/common/settings.svg",
+      "png": {
+        "128": "controls/png/128/settings.png",
+        "256": "controls/png/256/settings.png",
+        "512": "controls/png/512/settings.png"
+      },
+      "shape": "circle"
+    },
+    "save": {
+      "svg": "controls/source/svg/common/save.svg",
+      "png": {
+        "128": "controls/png/128/save.png",
+        "256": "controls/png/256/save.png",
+        "512": "controls/png/512/save.png"
+      },
+      "shape": "circle"
+    },
+    "back": {
+      "svg": "controls/source/svg/common/back.svg",
+      "png": {
+        "128": "controls/png/128/back.png",
+        "256": "controls/png/256/back.png",
+        "512": "controls/png/512/back.png"
+      },
+      "shape": "circle"
+    },
+    "confirm": {
+      "svg": "controls/source/svg/common/confirm.svg",
+      "png": {
+        "128": "controls/png/128/confirm.png",
+        "256": "controls/png/256/confirm.png",
+        "512": "controls/png/512/confirm.png"
+      },
+      "shape": "circle"
+    },
+    "cancel": {
+      "svg": "controls/source/svg/common/cancel.svg",
+      "png": {
+        "128": "controls/png/128/cancel.png",
+        "256": "controls/png/256/cancel.png",
+        "512": "controls/png/512/cancel.png"
+      },
+      "shape": "circle"
+    },
+    "camera": {
+      "svg": "controls/source/svg/common/camera.svg",
+      "png": {
+        "128": "controls/png/128/camera.png",
+        "256": "controls/png/256/camera.png",
+        "512": "controls/png/512/camera.png"
+      },
+      "shape": "circle"
+    },
+    "camera_reset": {
+      "svg": "controls/source/svg/common/camera_reset.svg",
+      "png": {
+        "128": "controls/png/128/camera_reset.png",
+        "256": "controls/png/256/camera_reset.png",
+        "512": "controls/png/512/camera_reset.png"
+      },
+      "shape": "circle"
+    },
+    "look_back": {
+      "svg": "controls/source/svg/common/look_back.svg",
+      "png": {
+        "128": "controls/png/128/look_back.png",
+        "256": "controls/png/256/look_back.png",
+        "512": "controls/png/512/look_back.png"
+      },
+      "shape": "circle"
+    },
+    "dpad": {
+      "svg": "controls/source/svg/common/dpad.svg",
+      "png": {
+        "128": "controls/png/128/dpad.png",
+        "256": "controls/png/256/dpad.png",
+        "512": "controls/png/512/dpad.png"
+      },
+      "shape": "circle"
+    },
+    "move_stick": {
+      "svg": "controls/source/svg/common/move_stick.svg",
+      "png": {
+        "128": "controls/png/128/move_stick.png",
+        "256": "controls/png/256/move_stick.png",
+        "512": "controls/png/512/move_stick.png"
+      },
+      "shape": "circle"
+    },
+    "camera_stick": {
+      "svg": "controls/source/svg/common/camera_stick.svg",
+      "png": {
+        "128": "controls/png/128/camera_stick.png",
+        "256": "controls/png/256/camera_stick.png",
+        "512": "controls/png/512/camera_stick.png"
+      },
+      "shape": "circle"
+    },
+    "slider": {
+      "svg": "controls/source/svg/common/slider.svg",
+      "png": {
+        "128": "controls/png/128/slider.png",
+        "256": "controls/png/256/slider.png",
+        "512": "controls/png/512/slider.png"
+      },
+      "shape": "circle"
+    },
+    "up": {
+      "svg": "controls/source/svg/common/up.svg",
+      "png": {
+        "128": "controls/png/128/up.png",
+        "256": "controls/png/256/up.png",
+        "512": "controls/png/512/up.png"
+      },
+      "shape": "circle"
+    },
+    "down": {
+      "svg": "controls/source/svg/common/down.svg",
+      "png": {
+        "128": "controls/png/128/down.png",
+        "256": "controls/png/256/down.png",
+        "512": "controls/png/512/down.png"
+      },
+      "shape": "circle"
+    },
+    "left": {
+      "svg": "controls/source/svg/common/left.svg",
+      "png": {
+        "128": "controls/png/128/left.png",
+        "256": "controls/png/256/left.png",
+        "512": "controls/png/512/left.png"
+      },
+      "shape": "circle"
+    },
+    "right": {
+      "svg": "controls/source/svg/common/right.svg",
+      "png": {
+        "128": "controls/png/128/right.png",
+        "256": "controls/png/256/right.png",
+        "512": "controls/png/512/right.png"
+      },
+      "shape": "circle"
+    },
+    "zoom_in": {
+      "svg": "controls/source/svg/common/zoom_in.svg",
+      "png": {
+        "128": "controls/png/128/zoom_in.png",
+        "256": "controls/png/256/zoom_in.png",
+        "512": "controls/png/512/zoom_in.png"
+      },
+      "shape": "circle"
+    },
+    "zoom_out": {
+      "svg": "controls/source/svg/common/zoom_out.svg",
+      "png": {
+        "128": "controls/png/128/zoom_out.png",
+        "256": "controls/png/256/zoom_out.png",
+        "512": "controls/png/512/zoom_out.png"
+      },
+      "shape": "circle"
+    },
+    "walk": {
+      "svg": "controls/source/svg/on_foot/walk.svg",
+      "png": {
+        "128": "controls/png/128/walk.png",
+        "256": "controls/png/256/walk.png",
+        "512": "controls/png/512/walk.png"
+      },
+      "shape": "circle"
+    },
+    "sprint": {
+      "svg": "controls/source/svg/on_foot/sprint.svg",
+      "png": {
+        "128": "controls/png/128/sprint.png",
+        "256": "controls/png/256/sprint.png",
+        "512": "controls/png/512/sprint.png"
+      },
+      "shape": "circle"
+    },
+    "jump": {
+      "svg": "controls/source/svg/on_foot/jump.svg",
+      "png": {
+        "128": "controls/png/128/jump.png",
+        "256": "controls/png/256/jump.png",
+        "512": "controls/png/512/jump.png"
+      },
+      "shape": "circle"
+    },
+    "climb": {
+      "svg": "controls/source/svg/on_foot/climb.svg",
+      "png": {
+        "128": "controls/png/128/climb.png",
+        "256": "controls/png/256/climb.png",
+        "512": "controls/png/512/climb.png"
+      },
+      "shape": "circle"
+    },
+    "crouch": {
+      "svg": "controls/source/svg/on_foot/crouch.svg",
+      "png": {
+        "128": "controls/png/128/crouch.png",
+        "256": "controls/png/256/crouch.png",
+        "512": "controls/png/512/crouch.png"
+      },
+      "shape": "circle"
+    },
+    "enter_vehicle": {
+      "svg": "controls/source/svg/on_foot/enter_vehicle.svg",
+      "png": {
+        "128": "controls/png/128/enter_vehicle.png",
+        "256": "controls/png/256/enter_vehicle.png",
+        "512": "controls/png/512/enter_vehicle.png"
+      },
+      "shape": "circle"
+    },
+    "exit_vehicle": {
+      "svg": "controls/source/svg/on_foot/exit_vehicle.svg",
+      "png": {
+        "128": "controls/png/128/exit_vehicle.png",
+        "256": "controls/png/256/exit_vehicle.png",
+        "512": "controls/png/512/exit_vehicle.png"
+      },
+      "shape": "circle"
+    },
+    "fire": {
+      "svg": "controls/source/svg/combat/fire.svg",
+      "png": {
+        "128": "controls/png/128/fire.png",
+        "256": "controls/png/256/fire.png",
+        "512": "controls/png/512/fire.png"
+      },
+      "shape": "octagon"
+    },
+    "aim": {
+      "svg": "controls/source/svg/combat/aim.svg",
+      "png": {
+        "128": "controls/png/128/aim.png",
+        "256": "controls/png/256/aim.png",
+        "512": "controls/png/512/aim.png"
+      },
+      "shape": "octagon"
+    },
+    "target_lock": {
+      "svg": "controls/source/svg/combat/target_lock.svg",
+      "png": {
+        "128": "controls/png/128/target_lock.png",
+        "256": "controls/png/256/target_lock.png",
+        "512": "controls/png/512/target_lock.png"
+      },
+      "shape": "octagon"
+    },
+    "target_next": {
+      "svg": "controls/source/svg/combat/target_next.svg",
+      "png": {
+        "128": "controls/png/128/target_next.png",
+        "256": "controls/png/256/target_next.png",
+        "512": "controls/png/512/target_next.png"
+      },
+      "shape": "octagon"
+    },
+    "target_previous": {
+      "svg": "controls/source/svg/combat/target_previous.svg",
+      "png": {
+        "128": "controls/png/128/target_previous.png",
+        "256": "controls/png/256/target_previous.png",
+        "512": "controls/png/512/target_previous.png"
+      },
+      "shape": "octagon"
+    },
+    "melee": {
+      "svg": "controls/source/svg/combat/melee.svg",
+      "png": {
+        "128": "controls/png/128/melee.png",
+        "256": "controls/png/256/melee.png",
+        "512": "controls/png/512/melee.png"
+      },
+      "shape": "octagon"
+    },
+    "block": {
+      "svg": "controls/source/svg/combat/block.svg",
+      "png": {
+        "128": "controls/png/128/block.png",
+        "256": "controls/png/256/block.png",
+        "512": "controls/png/512/block.png"
+      },
+      "shape": "octagon"
+    },
+    "attack_alt": {
+      "svg": "controls/source/svg/combat/attack_alt.svg",
+      "png": {
+        "128": "controls/png/128/attack_alt.png",
+        "256": "controls/png/256/attack_alt.png",
+        "512": "controls/png/512/attack_alt.png"
+      },
+      "shape": "octagon"
+    },
+    "weapon_next": {
+      "svg": "controls/source/svg/combat/weapon_next.svg",
+      "png": {
+        "128": "controls/png/128/weapon_next.png",
+        "256": "controls/png/256/weapon_next.png",
+        "512": "controls/png/512/weapon_next.png"
+      },
+      "shape": "octagon"
+    },
+    "weapon_previous": {
+      "svg": "controls/source/svg/combat/weapon_previous.svg",
+      "png": {
+        "128": "controls/png/128/weapon_previous.png",
+        "256": "controls/png/256/weapon_previous.png",
+        "512": "controls/png/512/weapon_previous.png"
+      },
+      "shape": "octagon"
+    },
+    "reload": {
+      "svg": "controls/source/svg/combat/reload.svg",
+      "png": {
+        "128": "controls/png/128/reload.png",
+        "256": "controls/png/256/reload.png",
+        "512": "controls/png/512/reload.png"
+      },
+      "shape": "octagon"
+    },
+    "throw": {
+      "svg": "controls/source/svg/combat/throw.svg",
+      "png": {
+        "128": "controls/png/128/throw.png",
+        "256": "controls/png/256/throw.png",
+        "512": "controls/png/512/throw.png"
+      },
+      "shape": "octagon"
+    },
+    "photo": {
+      "svg": "controls/source/svg/combat/photo.svg",
+      "png": {
+        "128": "controls/png/128/photo.png",
+        "256": "controls/png/256/photo.png",
+        "512": "controls/png/512/photo.png"
+      },
+      "shape": "octagon"
+    },
+    "steering_wheel": {
+      "svg": "controls/source/svg/car/steering_wheel.svg",
+      "png": {
+        "128": "controls/png/128/steering_wheel.png",
+        "256": "controls/png/256/steering_wheel.png",
+        "512": "controls/png/512/steering_wheel.png"
+      },
+      "shape": "octagon"
+    },
+    "accelerate": {
+      "svg": "controls/source/svg/car/accelerate.svg",
+      "png": {
+        "128": "controls/png/128/accelerate.png",
+        "256": "controls/png/256/accelerate.png",
+        "512": "controls/png/512/accelerate.png"
+      },
+      "shape": "octagon"
+    },
+    "brake": {
+      "svg": "controls/source/svg/car/brake.svg",
+      "png": {
+        "128": "controls/png/128/brake.png",
+        "256": "controls/png/256/brake.png",
+        "512": "controls/png/512/brake.png"
+      },
+      "shape": "octagon"
+    },
+    "reverse": {
+      "svg": "controls/source/svg/car/reverse.svg",
+      "png": {
+        "128": "controls/png/128/reverse.png",
+        "256": "controls/png/256/reverse.png",
+        "512": "controls/png/512/reverse.png"
+      },
+      "shape": "octagon"
+    },
+    "handbrake": {
+      "svg": "controls/source/svg/car/handbrake.svg",
+      "png": {
+        "128": "controls/png/128/handbrake.png",
+        "256": "controls/png/256/handbrake.png",
+        "512": "controls/png/512/handbrake.png"
+      },
+      "shape": "octagon"
+    },
+    "horn": {
+      "svg": "controls/source/svg/car/horn.svg",
+      "png": {
+        "128": "controls/png/128/horn.png",
+        "256": "controls/png/256/horn.png",
+        "512": "controls/png/512/horn.png"
+      },
+      "shape": "octagon"
+    },
+    "radio_next": {
+      "svg": "controls/source/svg/car/radio_next.svg",
+      "png": {
+        "128": "controls/png/128/radio_next.png",
+        "256": "controls/png/256/radio_next.png",
+        "512": "controls/png/512/radio_next.png"
+      },
+      "shape": "octagon"
+    },
+    "radio_previous": {
+      "svg": "controls/source/svg/car/radio_previous.svg",
+      "png": {
+        "128": "controls/png/128/radio_previous.png",
+        "256": "controls/png/256/radio_previous.png",
+        "512": "controls/png/512/radio_previous.png"
+      },
+      "shape": "octagon"
+    },
+    "nitro": {
+      "svg": "controls/source/svg/car/nitro.svg",
+      "png": {
+        "128": "controls/png/128/nitro.png",
+        "256": "controls/png/256/nitro.png",
+        "512": "controls/png/512/nitro.png"
+      },
+      "shape": "octagon"
+    },
+    "hydraulics": {
+      "svg": "controls/source/svg/car/hydraulics.svg",
+      "png": {
+        "128": "controls/png/128/hydraulics.png",
+        "256": "controls/png/256/hydraulics.png",
+        "512": "controls/png/512/hydraulics.png"
+      },
+      "shape": "octagon"
+    },
+    "submission": {
+      "svg": "controls/source/svg/car/submission.svg",
+      "png": {
+        "128": "controls/png/128/submission.png",
+        "256": "controls/png/256/submission.png",
+        "512": "controls/png/512/submission.png"
+      },
+      "shape": "octagon"
+    },
+    "lean_forward": {
+      "svg": "controls/source/svg/motorcycle/lean_forward.svg",
+      "png": {
+        "128": "controls/png/128/lean_forward.png",
+        "256": "controls/png/256/lean_forward.png",
+        "512": "controls/png/512/lean_forward.png"
+      },
+      "shape": "circle"
+    },
+    "lean_back": {
+      "svg": "controls/source/svg/motorcycle/lean_back.svg",
+      "png": {
+        "128": "controls/png/128/lean_back.png",
+        "256": "controls/png/256/lean_back.png",
+        "512": "controls/png/512/lean_back.png"
+      },
+      "shape": "circle"
+    },
+    "wheelie": {
+      "svg": "controls/source/svg/motorcycle/wheelie.svg",
+      "png": {
+        "128": "controls/png/128/wheelie.png",
+        "256": "controls/png/256/wheelie.png",
+        "512": "controls/png/512/wheelie.png"
+      },
+      "shape": "circle"
+    },
+    "stoppie": {
+      "svg": "controls/source/svg/motorcycle/stoppie.svg",
+      "png": {
+        "128": "controls/png/128/stoppie.png",
+        "256": "controls/png/256/stoppie.png",
+        "512": "controls/png/512/stoppie.png"
+      },
+      "shape": "circle"
+    },
+    "pedal": {
+      "svg": "controls/source/svg/bicycle/pedal.svg",
+      "png": {
+        "128": "controls/png/128/pedal.png",
+        "256": "controls/png/256/pedal.png",
+        "512": "controls/png/512/pedal.png"
+      },
+      "shape": "circle"
+    },
+    "pedal_fast": {
+      "svg": "controls/source/svg/bicycle/pedal_fast.svg",
+      "png": {
+        "128": "controls/png/128/pedal_fast.png",
+        "256": "controls/png/256/pedal_fast.png",
+        "512": "controls/png/512/pedal_fast.png"
+      },
+      "shape": "circle"
+    },
+    "bmx_jump": {
+      "svg": "controls/source/svg/bicycle/bmx_jump.svg",
+      "png": {
+        "128": "controls/png/128/bmx_jump.png",
+        "256": "controls/png/256/bmx_jump.png",
+        "512": "controls/png/512/bmx_jump.png"
+      },
+      "shape": "circle"
+    },
+    "boat_throttle": {
+      "svg": "controls/source/svg/boat/boat_throttle.svg",
+      "png": {
+        "128": "controls/png/128/boat_throttle.png",
+        "256": "controls/png/256/boat_throttle.png",
+        "512": "controls/png/512/boat_throttle.png"
+      },
+      "shape": "circle"
+    },
+    "flight_stick": {
+      "svg": "controls/source/svg/plane/flight_stick.svg",
+      "png": {
+        "128": "controls/png/128/flight_stick.png",
+        "256": "controls/png/256/flight_stick.png",
+        "512": "controls/png/512/flight_stick.png"
+      },
+      "shape": "octagon"
+    },
+    "pitch_up": {
+      "svg": "controls/source/svg/plane/pitch_up.svg",
+      "png": {
+        "128": "controls/png/128/pitch_up.png",
+        "256": "controls/png/256/pitch_up.png",
+        "512": "controls/png/512/pitch_up.png"
+      },
+      "shape": "octagon"
+    },
+    "pitch_down": {
+      "svg": "controls/source/svg/plane/pitch_down.svg",
+      "png": {
+        "128": "controls/png/128/pitch_down.png",
+        "256": "controls/png/256/pitch_down.png",
+        "512": "controls/png/512/pitch_down.png"
+      },
+      "shape": "octagon"
+    },
+    "roll_left": {
+      "svg": "controls/source/svg/plane/roll_left.svg",
+      "png": {
+        "128": "controls/png/128/roll_left.png",
+        "256": "controls/png/256/roll_left.png",
+        "512": "controls/png/512/roll_left.png"
+      },
+      "shape": "octagon"
+    },
+    "roll_right": {
+      "svg": "controls/source/svg/plane/roll_right.svg",
+      "png": {
+        "128": "controls/png/128/roll_right.png",
+        "256": "controls/png/256/roll_right.png",
+        "512": "controls/png/512/roll_right.png"
+      },
+      "shape": "octagon"
+    },
+    "yaw_left": {
+      "svg": "controls/source/svg/plane/yaw_left.svg",
+      "png": {
+        "128": "controls/png/128/yaw_left.png",
+        "256": "controls/png/256/yaw_left.png",
+        "512": "controls/png/512/yaw_left.png"
+      },
+      "shape": "octagon"
+    },
+    "yaw_right": {
+      "svg": "controls/source/svg/plane/yaw_right.svg",
+      "png": {
+        "128": "controls/png/128/yaw_right.png",
+        "256": "controls/png/256/yaw_right.png",
+        "512": "controls/png/512/yaw_right.png"
+      },
+      "shape": "octagon"
+    },
+    "throttle_up": {
+      "svg": "controls/source/svg/plane/throttle_up.svg",
+      "png": {
+        "128": "controls/png/128/throttle_up.png",
+        "256": "controls/png/256/throttle_up.png",
+        "512": "controls/png/512/throttle_up.png"
+      },
+      "shape": "octagon"
+    },
+    "throttle_down": {
+      "svg": "controls/source/svg/plane/throttle_down.svg",
+      "png": {
+        "128": "controls/png/128/throttle_down.png",
+        "256": "controls/png/256/throttle_down.png",
+        "512": "controls/png/512/throttle_down.png"
+      },
+      "shape": "octagon"
+    },
+    "air_brake": {
+      "svg": "controls/source/svg/plane/air_brake.svg",
+      "png": {
+        "128": "controls/png/128/air_brake.png",
+        "256": "controls/png/256/air_brake.png",
+        "512": "controls/png/512/air_brake.png"
+      },
+      "shape": "octagon"
+    },
+    "landing_gear": {
+      "svg": "controls/source/svg/plane/landing_gear.svg",
+      "png": {
+        "128": "controls/png/128/landing_gear.png",
+        "256": "controls/png/256/landing_gear.png",
+        "512": "controls/png/512/landing_gear.png"
+      },
+      "shape": "octagon"
+    },
+    "vtol": {
+      "svg": "controls/source/svg/plane/vtol.svg",
+      "png": {
+        "128": "controls/png/128/vtol.png",
+        "256": "controls/png/256/vtol.png",
+        "512": "controls/png/512/vtol.png"
+      },
+      "shape": "octagon"
+    },
+    "nozzle_up": {
+      "svg": "controls/source/svg/plane/nozzle_up.svg",
+      "png": {
+        "128": "controls/png/128/nozzle_up.png",
+        "256": "controls/png/256/nozzle_up.png",
+        "512": "controls/png/512/nozzle_up.png"
+      },
+      "shape": "octagon"
+    },
+    "nozzle_down": {
+      "svg": "controls/source/svg/plane/nozzle_down.svg",
+      "png": {
+        "128": "controls/png/128/nozzle_down.png",
+        "256": "controls/png/256/nozzle_down.png",
+        "512": "controls/png/512/nozzle_down.png"
+      },
+      "shape": "octagon"
+    },
+    "heli_stick": {
+      "svg": "controls/source/svg/helicopter/heli_stick.svg",
+      "png": {
+        "128": "controls/png/128/heli_stick.png",
+        "256": "controls/png/256/heli_stick.png",
+        "512": "controls/png/512/heli_stick.png"
+      },
+      "shape": "circle"
+    },
+    "ascend": {
+      "svg": "controls/source/svg/helicopter/ascend.svg",
+      "png": {
+        "128": "controls/png/128/ascend.png",
+        "256": "controls/png/256/ascend.png",
+        "512": "controls/png/512/ascend.png"
+      },
+      "shape": "circle"
+    },
+    "descend": {
+      "svg": "controls/source/svg/helicopter/descend.svg",
+      "png": {
+        "128": "controls/png/128/descend.png",
+        "256": "controls/png/256/descend.png",
+        "512": "controls/png/512/descend.png"
+      },
+      "shape": "circle"
+    },
+    "train_speed_up": {
+      "svg": "controls/source/svg/train/train_speed_up.svg",
+      "png": {
+        "128": "controls/png/128/train_speed_up.png",
+        "256": "controls/png/256/train_speed_up.png",
+        "512": "controls/png/512/train_speed_up.png"
+      },
+      "shape": "circle"
+    },
+    "train_speed_down": {
+      "svg": "controls/source/svg/train/train_speed_down.svg",
+      "png": {
+        "128": "controls/png/128/train_speed_down.png",
+        "256": "controls/png/256/train_speed_down.png",
+        "512": "controls/png/512/train_speed_down.png"
+      },
+      "shape": "circle"
+    },
+    "swim": {
+      "svg": "controls/source/svg/swimming/swim.svg",
+      "png": {
+        "128": "controls/png/128/swim.png",
+        "256": "controls/png/256/swim.png",
+        "512": "controls/png/512/swim.png"
+      },
+      "shape": "circle"
+    },
+    "swim_fast": {
+      "svg": "controls/source/svg/swimming/swim_fast.svg",
+      "png": {
+        "128": "controls/png/128/swim_fast.png",
+        "256": "controls/png/256/swim_fast.png",
+        "512": "controls/png/512/swim_fast.png"
+      },
+      "shape": "circle"
+    },
+    "leave_water": {
+      "svg": "controls/source/svg/swimming/leave_water.svg",
+      "png": {
+        "128": "controls/png/128/leave_water.png",
+        "256": "controls/png/256/leave_water.png",
+        "512": "controls/png/512/leave_water.png"
+      },
+      "shape": "circle"
+    },
+    "dive": {
+      "svg": "controls/source/svg/diving/dive.svg",
+      "png": {
+        "128": "controls/png/128/dive.png",
+        "256": "controls/png/256/dive.png",
+        "512": "controls/png/512/dive.png"
+      },
+      "shape": "circle"
+    },
+    "surface": {
+      "svg": "controls/source/svg/diving/surface.svg",
+      "png": {
+        "128": "controls/png/128/surface.png",
+        "256": "controls/png/256/surface.png",
+        "512": "controls/png/512/surface.png"
+      },
+      "shape": "circle"
+    },
+    "jetpack": {
+      "svg": "controls/source/svg/jetpack/jetpack.svg",
+      "png": {
+        "128": "controls/png/128/jetpack.png",
+        "256": "controls/png/256/jetpack.png",
+        "512": "controls/png/512/jetpack.png"
+      },
+      "shape": "circle"
+    },
+    "detach": {
+      "svg": "controls/source/svg/jetpack/detach.svg",
+      "png": {
+        "128": "controls/png/128/detach.png",
+        "256": "controls/png/256/detach.png",
+        "512": "controls/png/512/detach.png"
+      },
+      "shape": "circle"
+    },
+    "deploy": {
+      "svg": "controls/source/svg/parachute/deploy.svg",
+      "png": {
+        "128": "controls/png/128/deploy.png",
+        "256": "controls/png/256/deploy.png",
+        "512": "controls/png/512/deploy.png"
+      },
+      "shape": "circle"
+    },
+    "glide": {
+      "svg": "controls/source/svg/parachute/glide.svg",
+      "png": {
+        "128": "controls/png/128/glide.png",
+        "256": "controls/png/256/glide.png",
+        "512": "controls/png/512/glide.png"
+      },
+      "shape": "circle"
+    },
+    "turret": {
+      "svg": "controls/source/svg/special_vehicles/turret.svg",
+      "png": {
+        "128": "controls/png/128/turret.png",
+        "256": "controls/png/256/turret.png",
+        "512": "controls/png/512/turret.png"
+      },
+      "shape": "octagon"
+    },
+    "mechanism_up": {
+      "svg": "controls/source/svg/special_vehicles/mechanism_up.svg",
+      "png": {
+        "128": "controls/png/128/mechanism_up.png",
+        "256": "controls/png/256/mechanism_up.png",
+        "512": "controls/png/512/mechanism_up.png"
+      },
+      "shape": "octagon"
+    },
+    "mechanism_down": {
+      "svg": "controls/source/svg/special_vehicles/mechanism_down.svg",
+      "png": {
+        "128": "controls/png/128/mechanism_down.png",
+        "256": "controls/png/256/mechanism_down.png",
+        "512": "controls/png/512/mechanism_down.png"
+      },
+      "shape": "octagon"
+    },
+    "mechanism_rotate": {
+      "svg": "controls/source/svg/special_vehicles/mechanism_rotate.svg",
+      "png": {
+        "128": "controls/png/128/mechanism_rotate.png",
+        "256": "controls/png/256/mechanism_rotate.png",
+        "512": "controls/png/512/mechanism_rotate.png"
+      },
+      "shape": "octagon"
+    },
+    "mechanism_extend": {
+      "svg": "controls/source/svg/special_vehicles/mechanism_extend.svg",
+      "png": {
+        "128": "controls/png/128/mechanism_extend.png",
+        "256": "controls/png/256/mechanism_extend.png",
+        "512": "controls/png/512/mechanism_extend.png"
+      },
+      "shape": "octagon"
+    },
+    "pickup": {
+      "svg": "controls/source/svg/special_vehicles/pickup.svg",
+      "png": {
+        "128": "controls/png/128/pickup.png",
+        "256": "controls/png/256/pickup.png",
+        "512": "controls/png/512/pickup.png"
+      },
+      "shape": "octagon"
+    },
+    "drop": {
+      "svg": "controls/source/svg/special_vehicles/drop.svg",
+      "png": {
+        "128": "controls/png/128/drop.png",
+        "256": "controls/png/256/drop.png",
+        "512": "controls/png/512/drop.png"
+      },
+      "shape": "octagon"
+    },
+    "fork_up": {
+      "svg": "controls/source/svg/special_vehicles/fork_up.svg",
+      "png": {
+        "128": "controls/png/128/fork_up.png",
+        "256": "controls/png/256/fork_up.png",
+        "512": "controls/png/512/fork_up.png"
+      },
+      "shape": "octagon"
+    },
+    "fork_down": {
+      "svg": "controls/source/svg/special_vehicles/fork_down.svg",
+      "png": {
+        "128": "controls/png/128/fork_down.png",
+        "256": "controls/png/256/fork_down.png",
+        "512": "controls/png/512/fork_down.png"
+      },
+      "shape": "octagon"
+    },
+    "water_spray": {
+      "svg": "controls/source/svg/special_vehicles/water_spray.svg",
+      "png": {
+        "128": "controls/png/128/water_spray.png",
+        "256": "controls/png/256/water_spray.png",
+        "512": "controls/png/512/water_spray.png"
+      },
+      "shape": "octagon"
+    },
+    "remote": {
+      "svg": "controls/source/svg/special_vehicles/remote.svg",
+      "png": {
+        "128": "controls/png/128/remote.png",
+        "256": "controls/png/256/remote.png",
+        "512": "controls/png/512/remote.png"
+      },
+      "shape": "octagon"
+    },
+    "tap_fast": {
+      "svg": "controls/source/svg/minigames/tap_fast.svg",
+      "png": {
+        "128": "controls/png/128/tap_fast.png",
+        "256": "controls/png/256/tap_fast.png",
+        "512": "controls/png/512/tap_fast.png"
+      },
+      "shape": "circle"
+    },
+    "tap_alternate": {
+      "svg": "controls/source/svg/minigames/tap_alternate.svg",
+      "png": {
+        "128": "controls/png/128/tap_alternate.png",
+        "256": "controls/png/256/tap_alternate.png",
+        "512": "controls/png/512/tap_alternate.png"
+      },
+      "shape": "circle"
+    },
+    "hold": {
+      "svg": "controls/source/svg/minigames/hold.svg",
+      "png": {
+        "128": "controls/png/128/hold.png",
+        "256": "controls/png/256/hold.png",
+        "512": "controls/png/512/hold.png"
+      },
+      "shape": "circle"
+    },
+    "rhythm": {
+      "svg": "controls/source/svg/minigames/rhythm.svg",
+      "png": {
+        "128": "controls/png/128/rhythm.png",
+        "256": "controls/png/256/rhythm.png",
+        "512": "controls/png/512/rhythm.png"
+      },
+      "shape": "circle"
+    },
+    "weights": {
+      "svg": "controls/source/svg/minigames/weights.svg",
+      "png": {
+        "128": "controls/png/128/weights.png",
+        "256": "controls/png/256/weights.png",
+        "512": "controls/png/512/weights.png"
+      },
+      "shape": "circle"
+    },
+    "running_machine": {
+      "svg": "controls/source/svg/minigames/running_machine.svg",
+      "png": {
+        "128": "controls/png/128/running_machine.png",
+        "256": "controls/png/256/running_machine.png",
+        "512": "controls/png/512/running_machine.png"
+      },
+      "shape": "circle"
+    },
+    "basketball": {
+      "svg": "controls/source/svg/minigames/basketball.svg",
+      "png": {
+        "128": "controls/png/128/basketball.png",
+        "256": "controls/png/256/basketball.png",
+        "512": "controls/png/512/basketball.png"
+      },
+      "shape": "circle"
+    },
+    "billiards": {
+      "svg": "controls/source/svg/minigames/billiards.svg",
+      "png": {
+        "128": "controls/png/128/billiards.png",
+        "256": "controls/png/256/billiards.png",
+        "512": "controls/png/512/billiards.png"
+      },
+      "shape": "circle"
+    },
+    "casino": {
+      "svg": "controls/source/svg/minigames/casino.svg",
+      "png": {
+        "128": "controls/png/128/casino.png",
+        "256": "controls/png/256/casino.png",
+        "512": "controls/png/512/casino.png"
+      },
+      "shape": "circle"
+    },
+    "arcade": {
+      "svg": "controls/source/svg/minigames/arcade.svg",
+      "png": {
+        "128": "controls/png/128/arcade.png",
+        "256": "controls/png/256/arcade.png",
+        "512": "controls/png/512/arcade.png"
+      },
+      "shape": "circle"
+    },
+    "power": {
+      "svg": "controls/source/svg/minigames/power.svg",
+      "png": {
+        "128": "controls/png/128/power.png",
+        "256": "controls/png/256/power.png",
+        "512": "controls/png/512/power.png"
+      },
+      "shape": "circle"
+    },
+    "interact": {
+      "svg": "controls/source/svg/interactions/interact.svg",
+      "png": {
+        "128": "controls/png/128/interact.png",
+        "256": "controls/png/256/interact.png",
+        "512": "controls/png/512/interact.png"
+      },
+      "shape": "circle"
+    },
+    "positive_response": {
+      "svg": "controls/source/svg/interactions/positive_response.svg",
+      "png": {
+        "128": "controls/png/128/positive_response.png",
+        "256": "controls/png/256/positive_response.png",
+        "512": "controls/png/512/positive_response.png"
+      },
+      "shape": "circle"
+    },
+    "negative_response": {
+      "svg": "controls/source/svg/interactions/negative_response.svg",
+      "png": {
+        "128": "controls/png/128/negative_response.png",
+        "256": "controls/png/256/negative_response.png",
+        "512": "controls/png/512/negative_response.png"
+      },
+      "shape": "circle"
+    },
+    "recruit": {
+      "svg": "controls/source/svg/interactions/recruit.svg",
+      "png": {
+        "128": "controls/png/128/recruit.png",
+        "256": "controls/png/256/recruit.png",
+        "512": "controls/png/512/recruit.png"
+      },
+      "shape": "circle"
+    },
+    "follow": {
+      "svg": "controls/source/svg/interactions/follow.svg",
+      "png": {
+        "128": "controls/png/128/follow.png",
+        "256": "controls/png/256/follow.png",
+        "512": "controls/png/512/follow.png"
+      },
+      "shape": "circle"
+    },
+    "stay": {
+      "svg": "controls/source/svg/interactions/stay.svg",
+      "png": {
+        "128": "controls/png/128/stay.png",
+        "256": "controls/png/256/stay.png",
+        "512": "controls/png/512/stay.png"
+      },
+      "shape": "circle"
+    },
+    "dismiss": {
+      "svg": "controls/source/svg/interactions/dismiss.svg",
+      "png": {
+        "128": "controls/png/128/dismiss.png",
+        "256": "controls/png/256/dismiss.png",
+        "512": "controls/png/512/dismiss.png"
+      },
+      "shape": "circle"
+    },
+    "skip_cutscene": {
+      "svg": "controls/source/svg/cutscenes/skip_cutscene.svg",
+      "png": {
+        "128": "controls/png/128/skip_cutscene.png",
+        "256": "controls/png/256/skip_cutscene.png",
+        "512": "controls/png/512/skip_cutscene.png"
+      },
+      "shape": "circle"
+    },
+    "edit_controls": {
+      "svg": "controls/source/svg/menu/edit_controls.svg",
+      "png": {
+        "128": "controls/png/128/edit_controls.png",
+        "256": "controls/png/256/edit_controls.png",
+        "512": "controls/png/512/edit_controls.png"
+      },
+      "shape": "circle"
+    },
+    "show_controls": {
+      "svg": "controls/source/svg/menu/show_controls.svg",
+      "png": {
+        "128": "controls/png/128/show_controls.png",
+        "256": "controls/png/256/show_controls.png",
+        "512": "controls/png/512/show_controls.png"
+      },
+      "shape": "circle"
+    },
+    "hide_controls": {
+      "svg": "controls/source/svg/menu/hide_controls.svg",
+      "png": {
+        "128": "controls/png/128/hide_controls.png",
+        "256": "controls/png/256/hide_controls.png",
+        "512": "controls/png/512/hide_controls.png"
+      },
+      "shape": "circle"
+    },
+    "stick_base": {
+      "svg": "controls/source/svg/joysticks/stick_base.svg",
+      "png": {
+        "128": "controls/png/128/stick_base.png",
+        "256": "controls/png/256/stick_base.png",
+        "512": "controls/png/512/stick_base.png"
+      },
+      "shape": "circle"
+    },
+    "stick_thumb": {
+      "svg": "controls/source/svg/joysticks/stick_thumb.svg",
+      "png": {
+        "128": "controls/png/128/stick_thumb.png",
+        "256": "controls/png/256/stick_thumb.png",
+        "512": "controls/png/512/stick_thumb.png"
+      },
+      "shape": "circle"
+    },
+    "pedal_travel": {
+      "svg": "controls/source/svg/pedals/pedal_travel.svg",
+      "png": {
+        "128": "controls/png/128/pedal_travel.png",
+        "256": "controls/png/256/pedal_travel.png",
+        "512": "controls/png/512/pedal_travel.png"
+      },
+      "shape": "circle"
+    },
+    "slider_track": {
+      "svg": "controls/source/svg/sliders/slider_track.svg",
+      "png": {
+        "128": "controls/png/128/slider_track.png",
+        "256": "controls/png/256/slider_track.png",
+        "512": "controls/png/512/slider_track.png"
+      },
+      "shape": "circle"
+    },
+    "speed_gauge": {
+      "svg": "controls/source/svg/gauges/speed_gauge.svg",
+      "png": {
+        "128": "controls/png/128/speed_gauge.png",
+        "256": "controls/png/256/speed_gauge.png",
+        "512": "controls/png/512/speed_gauge.png"
+      },
+      "shape": "circle"
+    }
+  },
+  "controls": [
+    {
+      "id": "pause",
+      "label": "Pausa",
+      "icon": "pause",
+      "contexts": [
+        "on_foot",
+        "combat",
+        "car",
+        "car_buttons",
+        "motorcycle",
+        "bicycle",
+        "boat",
+        "plane",
+        "plane_vtol",
+        "plane_buttons",
+        "helicopter",
+        "train",
+        "swimming",
+        "diving",
+        "jetpack",
+        "parachute",
+        "parachute_deployed",
+        "tank",
+        "forklift",
+        "special_vehicle",
+        "fire_engine",
+        "remote_ground",
+        "remote_air",
+        "minigames",
+        "precision_activity"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "resume",
+      "label": "Reanudar",
+      "icon": "resume",
+      "contexts": [
+        "paused"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "map",
+      "label": "Mapa",
+      "icon": "map",
+      "contexts": [
+        "on_foot",
+        "menu"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "settings",
+      "label": "Configuración",
+      "icon": "settings",
+      "contexts": [
+        "menu",
+        "paused"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "save",
+      "label": "Guardar",
+      "icon": "save",
+      "contexts": [
+        "menu",
+        "paused"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "back",
+      "label": "Volver",
+      "icon": "back",
+      "contexts": [
+        "menu",
+        "paused"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "confirm",
+      "label": "Confirmar",
+      "icon": "confirm",
+      "contexts": [
+        "minigames",
+        "precision_activity",
+        "menu"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "cancel",
+      "label": "Cancelar",
+      "icon": "cancel",
+      "contexts": [
+        "minigames",
+        "precision_activity",
+        "menu"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "camera",
+      "label": "Cambiar cámara",
+      "icon": "camera",
+      "contexts": [
+        "on_foot",
+        "combat",
+        "car",
+        "car_buttons",
+        "motorcycle",
+        "bicycle",
+        "boat",
+        "plane",
+        "plane_vtol",
+        "plane_buttons",
+        "helicopter",
+        "train",
+        "swimming",
+        "diving",
+        "jetpack",
+        "parachute",
+        "parachute_deployed",
+        "tank",
+        "forklift",
+        "special_vehicle",
+        "fire_engine",
+        "remote_ground",
+        "remote_air"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "camera_reset",
+      "label": "Centrar cámara",
+      "icon": "camera_reset",
+      "contexts": [
+        "diving"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "interact",
+      "label": "Interactuar",
+      "icon": "interact",
+      "contexts": [
+        "on_foot",
+        "minigames"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "skip_cutscene",
+      "label": "Omitir escena",
+      "icon": "skip_cutscene",
+      "contexts": [
+        "cutscenes"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "edit_controls",
+      "label": "Editar controles",
+      "icon": "edit_controls",
+      "contexts": [
+        "menu",
+        "paused"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "hide_controls",
+      "label": "Ocultar controles",
+      "icon": "hide_controls",
+      "contexts": [
+        "menu"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "show_controls",
+      "label": "Mostrar controles",
+      "icon": "show_controls",
+      "contexts": [
+        "menu"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "jump",
+      "label": "Saltar",
+      "icon": "jump",
+      "contexts": [
+        "on_foot",
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "climb",
+      "label": "Trepar",
+      "icon": "climb",
+      "contexts": [
+        "on_foot"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "crouch",
+      "label": "Agacharse",
+      "icon": "crouch",
+      "contexts": [
+        "on_foot",
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "enter_vehicle",
+      "label": "Entrar al vehículo",
+      "icon": "enter_vehicle",
+      "contexts": [
+        "on_foot"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "exit_vehicle",
+      "label": "Salir del vehículo",
+      "icon": "exit_vehicle",
+      "contexts": [
+        "car",
+        "car_buttons",
+        "motorcycle",
+        "bicycle",
+        "boat",
+        "plane",
+        "plane_vtol",
+        "plane_buttons",
+        "helicopter",
+        "train",
+        "tank",
+        "forklift",
+        "special_vehicle",
+        "fire_engine",
+        "remote_ground",
+        "remote_air"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "weapon_next",
+      "label": "Arma siguiente",
+      "icon": "weapon_next",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "weapon_previous",
+      "label": "Arma anterior",
+      "icon": "weapon_previous",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "reload",
+      "label": "Recargar",
+      "icon": "reload",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "target_lock",
+      "label": "Fijar objetivo",
+      "icon": "target_lock",
+      "contexts": [
+        "combat",
+        "plane",
+        "plane_vtol",
+        "helicopter"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "target_next",
+      "label": "Objetivo siguiente",
+      "icon": "target_next",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "target_previous",
+      "label": "Objetivo anterior",
+      "icon": "target_previous",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "melee",
+      "label": "Cuerpo a cuerpo",
+      "icon": "melee",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "attack_alt",
+      "label": "Ataque secundario",
+      "icon": "attack_alt",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "photo",
+      "label": "Fotografiar",
+      "icon": "photo",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "positive_response",
+      "label": "Respuesta afirmativa",
+      "icon": "positive_response",
+      "contexts": [
+        "on_foot"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "negative_response",
+      "label": "Respuesta negativa",
+      "icon": "negative_response",
+      "contexts": [
+        "on_foot"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "recruit",
+      "label": "Reclutar",
+      "icon": "recruit",
+      "contexts": [
+        "on_foot"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "follow",
+      "label": "Ordenar seguimiento",
+      "icon": "follow",
+      "contexts": [
+        "on_foot"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "stay",
+      "label": "Ordenar permanecer",
+      "icon": "stay",
+      "contexts": [
+        "on_foot"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "dismiss",
+      "label": "Disolver grupo",
+      "icon": "dismiss",
+      "contexts": [
+        "on_foot"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "radio_next",
+      "label": "Emisora siguiente",
+      "icon": "radio_next",
+      "contexts": [
+        "car",
+        "motorcycle"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "radio_previous",
+      "label": "Emisora anterior",
+      "icon": "radio_previous",
+      "contexts": [
+        "car",
+        "motorcycle"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "nitro",
+      "label": "Activar impulso",
+      "icon": "nitro",
+      "contexts": [
+        "car"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "hydraulics",
+      "label": "Activar suspensión",
+      "icon": "hydraulics",
+      "contexts": [
+        "car"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "submission",
+      "label": "Acción de actividad",
+      "icon": "submission",
+      "contexts": [
+        "car",
+        "train",
+        "fire_engine"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "landing_gear",
+      "label": "Tren de aterrizaje",
+      "icon": "landing_gear",
+      "contexts": [
+        "plane",
+        "plane_vtol",
+        "plane_buttons"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "vtol",
+      "label": "Cambiar modo VTOL",
+      "icon": "vtol",
+      "contexts": [
+        "plane_vtol"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "leave_water",
+      "label": "Salir del agua",
+      "icon": "leave_water",
+      "contexts": [
+        "swimming"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "detach",
+      "label": "Retirar propulsor",
+      "icon": "detach",
+      "contexts": [
+        "jetpack"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "deploy",
+      "label": "Desplegar paracaídas",
+      "icon": "deploy",
+      "contexts": [
+        "parachute"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "pickup",
+      "label": "Recoger",
+      "icon": "pickup",
+      "contexts": [
+        "special_vehicle"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "drop",
+      "label": "Soltar",
+      "icon": "drop",
+      "contexts": [
+        "special_vehicle"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "rhythm",
+      "label": "Marcar ritmo",
+      "icon": "rhythm",
+      "contexts": [
+        "minigames"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "weights",
+      "label": "Levantar peso",
+      "icon": "weights",
+      "contexts": [
+        "minigames"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "casino",
+      "label": "Acción de mesa",
+      "icon": "casino",
+      "contexts": [
+        "minigames"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "arcade",
+      "label": "Acción arcade",
+      "icon": "arcade",
+      "contexts": [
+        "minigames"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "action",
+      "label": "Acción contextual",
+      "icon": "interact",
+      "contexts": [
+        "bicycle",
+        "boat",
+        "helicopter",
+        "swimming",
+        "remote_ground",
+        "remote_air"
+      ],
+      "input_type": "digital",
+      "behavior": "press",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "look_back",
+      "label": "Mirar atrás",
+      "icon": "look_back",
+      "contexts": [
+        "car_buttons",
+        "boat",
+        "plane",
+        "parachute"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "look_left",
+      "label": "Mirar a la izquierda",
+      "icon": "left",
+      "contexts": [
+        "car_buttons"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "look_right",
+      "label": "Mirar a la derecha",
+      "icon": "right",
+      "contexts": [
+        "car_buttons"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "sprint",
+      "label": "Esprintar",
+      "icon": "sprint",
+      "contexts": [
+        "on_foot"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "fire",
+      "label": "Disparar",
+      "icon": "fire",
+      "contexts": [
+        "combat",
+        "jetpack",
+        "tank"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "aim",
+      "label": "Apuntar",
+      "icon": "aim",
+      "contexts": [
+        "combat",
+        "jetpack"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "block",
+      "label": "Bloquear",
+      "icon": "block",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "steer_left",
+      "label": "Girar a la izquierda",
+      "icon": "left",
+      "contexts": [
+        "car_buttons",
+        "parachute_deployed"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "steer_right",
+      "label": "Girar a la derecha",
+      "icon": "right",
+      "contexts": [
+        "car_buttons",
+        "parachute_deployed"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "accelerate",
+      "label": "Acelerar",
+      "icon": "accelerate",
+      "contexts": [
+        "car",
+        "car_buttons",
+        "motorcycle",
+        "tank",
+        "forklift",
+        "special_vehicle",
+        "fire_engine",
+        "remote_ground"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "brake",
+      "label": "Frenar",
+      "icon": "brake",
+      "contexts": [
+        "car",
+        "car_buttons",
+        "motorcycle",
+        "bicycle",
+        "boat",
+        "train",
+        "tank",
+        "forklift",
+        "special_vehicle",
+        "fire_engine",
+        "remote_ground"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "reverse",
+      "label": "Marcha atrás",
+      "icon": "reverse",
+      "contexts": [
+        "car",
+        "car_buttons",
+        "boat",
+        "train"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "handbrake",
+      "label": "Freno de mano",
+      "icon": "handbrake",
+      "contexts": [
+        "car",
+        "car_buttons",
+        "motorcycle"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "horn",
+      "label": "Bocina",
+      "icon": "horn",
+      "contexts": [
+        "car",
+        "car_buttons",
+        "motorcycle",
+        "train"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "driveby",
+      "label": "Disparar desde el vehículo",
+      "icon": "fire",
+      "contexts": [
+        "car",
+        "motorcycle",
+        "boat"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "hydraulics_up",
+      "label": "Elevar suspensión",
+      "icon": "ascend",
+      "contexts": [
+        "car"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "hydraulics_down",
+      "label": "Bajar suspensión",
+      "icon": "descend",
+      "contexts": [
+        "car"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "lean_forward",
+      "label": "Inclinar hacia delante",
+      "icon": "lean_forward",
+      "contexts": [
+        "motorcycle",
+        "bicycle",
+        "parachute_deployed"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "lean_back",
+      "label": "Inclinar hacia atrás",
+      "icon": "lean_back",
+      "contexts": [
+        "motorcycle",
+        "bicycle",
+        "parachute_deployed"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "wheelie",
+      "label": "Levantar rueda delantera",
+      "icon": "wheelie",
+      "contexts": [
+        "motorcycle"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "stoppie",
+      "label": "Levantar rueda trasera",
+      "icon": "stoppie",
+      "contexts": [
+        "motorcycle"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "pedal",
+      "label": "Pedalear",
+      "icon": "pedal",
+      "contexts": [
+        "bicycle"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "boat_throttle",
+      "label": "Acelerar en el agua",
+      "icon": "boat_throttle",
+      "contexts": [
+        "boat"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "pitch_up",
+      "label": "Elevar morro",
+      "icon": "pitch_up",
+      "contexts": [
+        "plane_buttons"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "pitch_down",
+      "label": "Bajar morro",
+      "icon": "pitch_down",
+      "contexts": [
+        "plane_buttons"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "roll_left",
+      "label": "Alabeo a la izquierda",
+      "icon": "roll_left",
+      "contexts": [
+        "plane_buttons"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "roll_right",
+      "label": "Alabeo a la derecha",
+      "icon": "roll_right",
+      "contexts": [
+        "plane_buttons"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "yaw_left",
+      "label": "Guiñada a la izquierda",
+      "icon": "yaw_left",
+      "contexts": [
+        "plane",
+        "plane_vtol",
+        "plane_buttons",
+        "helicopter",
+        "jetpack",
+        "remote_air"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "yaw_right",
+      "label": "Guiñada a la derecha",
+      "icon": "yaw_right",
+      "contexts": [
+        "plane",
+        "plane_vtol",
+        "plane_buttons",
+        "helicopter",
+        "jetpack",
+        "remote_air"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "throttle_up",
+      "label": "Aumentar potencia",
+      "icon": "throttle_up",
+      "contexts": [
+        "plane",
+        "plane_vtol",
+        "plane_buttons",
+        "remote_air"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "throttle_down",
+      "label": "Reducir potencia",
+      "icon": "throttle_down",
+      "contexts": [
+        "plane",
+        "plane_vtol",
+        "plane_buttons",
+        "remote_air"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "air_brake",
+      "label": "Freno aéreo",
+      "icon": "air_brake",
+      "contexts": [
+        "plane",
+        "plane_buttons"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "aircraft_fire",
+      "label": "Acción aérea primaria",
+      "icon": "fire",
+      "contexts": [
+        "plane",
+        "plane_vtol",
+        "helicopter"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "aircraft_alt_fire",
+      "label": "Acción aérea secundaria",
+      "icon": "attack_alt",
+      "contexts": [
+        "plane",
+        "plane_vtol",
+        "helicopter"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "nozzle_up",
+      "label": "Subir toberas",
+      "icon": "nozzle_up",
+      "contexts": [
+        "plane_vtol"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "nozzle_down",
+      "label": "Bajar toberas",
+      "icon": "nozzle_down",
+      "contexts": [
+        "plane_vtol"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "train_speed_up",
+      "label": "Aumentar velocidad ferroviaria",
+      "icon": "train_speed_up",
+      "contexts": [
+        "train"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "train_speed_down",
+      "label": "Reducir velocidad ferroviaria",
+      "icon": "train_speed_down",
+      "contexts": [
+        "train"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "swim",
+      "label": "Nadar",
+      "icon": "swim",
+      "contexts": [
+        "swimming"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "swim_fast",
+      "label": "Nadar rápido",
+      "icon": "swim_fast",
+      "contexts": [
+        "swimming",
+        "diving"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "dive",
+      "label": "Sumergirse",
+      "icon": "dive",
+      "contexts": [
+        "swimming",
+        "diving"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "surface",
+      "label": "Emerger",
+      "icon": "surface",
+      "contexts": [
+        "diving"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "ascend",
+      "label": "Ascender",
+      "icon": "ascend",
+      "contexts": [
+        "helicopter",
+        "jetpack"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "descend",
+      "label": "Descender",
+      "icon": "descend",
+      "contexts": [
+        "helicopter",
+        "jetpack"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "glide",
+      "label": "Planear",
+      "icon": "glide",
+      "contexts": [
+        "parachute_deployed"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "turret_elevate",
+      "label": "Elevar torreta",
+      "icon": "pitch_up",
+      "contexts": [
+        "tank"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "mechanism_up",
+      "label": "Elevar mecanismo",
+      "icon": "mechanism_up",
+      "contexts": [
+        "special_vehicle"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "mechanism_down",
+      "label": "Bajar mecanismo",
+      "icon": "mechanism_down",
+      "contexts": [
+        "special_vehicle"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "mechanism_rotate",
+      "label": "Girar mecanismo",
+      "icon": "mechanism_rotate",
+      "contexts": [
+        "special_vehicle"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "mechanism_extend",
+      "label": "Extender mecanismo",
+      "icon": "mechanism_extend",
+      "contexts": [
+        "special_vehicle"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "fork_up",
+      "label": "Elevar horquillas",
+      "icon": "fork_up",
+      "contexts": [
+        "forklift"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "fork_down",
+      "label": "Bajar horquillas",
+      "icon": "fork_down",
+      "contexts": [
+        "forklift"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "water_spray",
+      "label": "Pulverizar agua",
+      "icon": "water_spray",
+      "contexts": [
+        "fire_engine"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "hold",
+      "label": "Mantener",
+      "icon": "hold",
+      "contexts": [
+        "minigames"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "running_machine",
+      "label": "Acción de cinta",
+      "icon": "running_machine",
+      "contexts": [
+        "minigames"
+      ],
+      "input_type": "digital",
+      "behavior": "hold",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "menu_up",
+      "label": "Arriba",
+      "icon": "up",
+      "contexts": [
+        "menu"
+      ],
+      "input_type": "digital",
+      "behavior": "repeat",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "menu_down",
+      "label": "Abajo",
+      "icon": "down",
+      "contexts": [
+        "menu"
+      ],
+      "input_type": "digital",
+      "behavior": "repeat",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "menu_left",
+      "label": "Izquierda",
+      "icon": "left",
+      "contexts": [
+        "menu"
+      ],
+      "input_type": "digital",
+      "behavior": "repeat",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "menu_right",
+      "label": "Derecha",
+      "icon": "right",
+      "contexts": [
+        "menu"
+      ],
+      "input_type": "digital",
+      "behavior": "repeat",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "zoom_in",
+      "label": "Aumentar zoom",
+      "icon": "zoom_in",
+      "contexts": [
+        "precision_activity"
+      ],
+      "input_type": "digital",
+      "behavior": "repeat",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "zoom_out",
+      "label": "Reducir zoom",
+      "icon": "zoom_out",
+      "contexts": [
+        "precision_activity"
+      ],
+      "input_type": "digital",
+      "behavior": "repeat",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "pedal_fast",
+      "label": "Pedalear rápido",
+      "icon": "pedal_fast",
+      "contexts": [
+        "bicycle"
+      ],
+      "input_type": "digital",
+      "behavior": "repeat",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "tap_fast",
+      "label": "Pulsación rápida",
+      "icon": "tap_fast",
+      "contexts": [
+        "minigames"
+      ],
+      "input_type": "digital",
+      "behavior": "repeat",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "tap_alternate",
+      "label": "Pulsación alternada",
+      "icon": "tap_alternate",
+      "contexts": [
+        "minigames"
+      ],
+      "input_type": "digital",
+      "behavior": "repeat",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "throw",
+      "label": "Lanzar",
+      "icon": "throw",
+      "contexts": [
+        "combat"
+      ],
+      "input_type": "digital",
+      "behavior": "release",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "bmx_jump",
+      "label": "Salto de bicicleta",
+      "icon": "bmx_jump",
+      "contexts": [
+        "bicycle"
+      ],
+      "input_type": "digital",
+      "behavior": "release",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "basketball",
+      "label": "Lanzar balón",
+      "icon": "basketball",
+      "contexts": [
+        "minigames",
+        "precision_activity"
+      ],
+      "input_type": "digital",
+      "behavior": "release",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "billiards",
+      "label": "Golpear bola",
+      "icon": "billiards",
+      "contexts": [
+        "minigames",
+        "precision_activity"
+      ],
+      "input_type": "digital",
+      "behavior": "release",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "move_stick",
+      "label": "Movimiento",
+      "icon": "move_stick",
+      "contexts": [
+        "on_foot",
+        "combat",
+        "swimming",
+        "diving",
+        "parachute",
+        "parachute_deployed"
+      ],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "steering_wheel",
+      "label": "Dirección analógica",
+      "icon": "steering_wheel",
+      "contexts": [
+        "car",
+        "motorcycle",
+        "bicycle",
+        "boat",
+        "tank",
+        "forklift",
+        "special_vehicle",
+        "fire_engine"
+      ],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "flight_stick",
+      "label": "Alabeo y cabeceo",
+      "icon": "flight_stick",
+      "contexts": [
+        "plane",
+        "plane_vtol",
+        "remote_air"
+      ],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "heli_stick",
+      "label": "Inclinación y desplazamiento",
+      "icon": "heli_stick",
+      "contexts": [
+        "helicopter"
+      ],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "jetpack",
+      "label": "Desplazamiento con propulsor",
+      "icon": "jetpack",
+      "contexts": [
+        "jetpack"
+      ],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "turret",
+      "label": "Girar torreta",
+      "icon": "turret",
+      "contexts": [
+        "tank",
+        "fire_engine"
+      ],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "dpad",
+      "label": "Dirección",
+      "icon": "dpad",
+      "contexts": [
+        "minigames"
+      ],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "slider",
+      "label": "Ajuste",
+      "icon": "slider",
+      "contexts": [],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "power",
+      "label": "Ajuste de potencia",
+      "icon": "power",
+      "contexts": [
+        "precision_activity"
+      ],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "remote",
+      "label": "Dirección remota",
+      "icon": "remote",
+      "contexts": [
+        "remote_ground"
+      ],
+      "input_type": "analog",
+      "behavior": "axis",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    },
+    {
+      "id": "camera_stick",
+      "label": "Cámara flotante",
+      "icon": "camera_stick",
+      "contexts": [
+        "on_foot",
+        "combat",
+        "car",
+        "car_buttons",
+        "motorcycle",
+        "bicycle",
+        "boat",
+        "plane",
+        "plane_vtol",
+        "plane_buttons",
+        "helicopter",
+        "train",
+        "swimming",
+        "diving",
+        "jetpack",
+        "parachute",
+        "parachute_deployed",
+        "tank",
+        "forklift",
+        "special_vehicle",
+        "fire_engine",
+        "remote_ground",
+        "remote_air"
+      ],
+      "input_type": "analog",
+      "behavior": "delta",
+      "editable": true,
+      "mapping_status": "engine_agnostic"
+    }
+  ],
+  "contexts": [
+    "on_foot",
+    "combat",
+    "car",
+    "car_buttons",
+    "motorcycle",
+    "bicycle",
+    "boat",
+    "plane",
+    "plane_vtol",
+    "plane_buttons",
+    "helicopter",
+    "train",
+    "swimming",
+    "diving",
+    "jetpack",
+    "parachute",
+    "parachute_deployed",
+    "tank",
+    "forklift",
+    "special_vehicle",
+    "fire_engine",
+    "remote_ground",
+    "remote_air",
+    "minigames",
+    "precision_activity",
+    "menu",
+    "paused",
+    "cutscenes",
+    "loading"
+  ],
+  "atlas": "controls/atlas/controls.json",
+  "repeat": {
+    "delay_ms": 350,
+    "interval_ms": 100
+  }
+}

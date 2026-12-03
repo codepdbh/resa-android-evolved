@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "id": "minigames",
+  "reference_height": 540,
+  "label": "Actividades",
+  "controls": [
+    {
+      "action": "pause",
+      "anchor": "right",
+      "x": 61,
+      "y": 56,
+      "size": 46,
+      "hit": 54,
+      "widget": "button"
+    },
+    {
+      "action": "dpad",
+      "anchor": "left",
+      "x": 115,
+      "y": 419,
+      "size": 102,
+      "hit": 116,
+      "widget": "dpad"
+    },
+    {
+      "action": "confirm",
+      "anchor": "right",
+      "x": 70,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "cancel",
+      "anchor": "right",
+      "x": 147,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "interact",
+      "anchor": "right",
+      "x": 224,
+      "y": 466,
+      "size": 58,
+      "hit": 66,
+      "widget": "button"
+    },
+    {
+      "action": "tap_fast",
+      "anchor": "right",
+      "x": 70,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "timing"
+    },
+    {
+      "action": "tap_alternate",
+      "anchor": "right",
+      "x": 147,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "timing"
+    },
+    {
+      "action": "hold",
+      "anchor": "right",
+      "x": 224,
+      "y": 389,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "timing"
+    },
+    {
+      "action": "rhythm",
+      "anchor": "right",
+      "x": 70,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "rhythm"
+    },
+    {
+      "action": "weights",
+      "anchor": "right",
+      "x": 147,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "exercise"
+    },
+    {
+      "action": "running_machine",
+      "anchor": "right",
+      "x": 224,
+      "y": 312,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "exercise"
+    },
+    {
+      "action": "basketball",
+      "anchor": "right",
+      "x": 70,
+      "y": 235,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "ball"
+    },
+    {
+      "action": "billiards",
+      "anchor": "right",
+      "x": 147,
+      "y": 235,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "cue"
+    },
+    {
+      "action": "casino",
+      "anchor": "right",
+      "x": 224,
+      "y": 235,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "table"
+    },
+    {
+      "action": "arcade",
+      "anchor": "right",
+      "x": 70,
+      "y": 158,
+      "size": 58,
+      "hit": 66,
+      "widget": "button",
+      "capability": "arcade"
+    }
+  ]
+}

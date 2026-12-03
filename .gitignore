@@ -1,0 +1,17 @@
+/Gta SA/
+/gtasa/
+/.build/
+/upstream/
+/dist/*
+!/dist/.gitkeep
+__pycache__/
+*.apk
+*.keystore
+*.jks
+
+/engine/
+/instrucciones.md
+*.pyc
+local.properties
+.gradle/
+/android/build/
