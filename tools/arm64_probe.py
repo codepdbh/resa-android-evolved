@@ -25,12 +25,17 @@ NDK_ROOT = Path(os.environ.get("ANDROID_NDK_HOME", Path.home() / "AppData/Local/
 CLANG = NDK_ROOT / "toolchains/llvm/prebuilt/windows-x86_64/bin/clang++.exe"
 CONAN = Path.home() / ".conan2" / "p"
 
-# Definiciones del ASI de Windows que tienen sentido en Android (sin USE_D3D9, USE_DSOUND, NOTSA_WINDOWED_MODE, CRT_HEAP_HOOKS,
+# Definiciones del ASI de Windows que tienen sentido en Android (USE_DSOUND con port/dsound_compat.h; sin USE_D3D9, NOTSA_WINDOWED_MODE, CRT_HEAP_HOOKS,
 # USE_GTASA_ALLOCATOR ni TRACY_ENABLE, que son propias del EXE o de Windows)
 DEFINES = ["-D" + d for d in (
-    "FIX_BUGS", "SA_SKINNED_PEDS", "NOTSA_USE_SDL3", "SPDLOG_USE_STD_FORMAT", "SPDLOG_COMPILED_LIB",
+    "FIX_BUGS", "SA_SKINNED_PEDS", "SPDLOG_USE_STD_FORMAT", "SPDLOG_COMPILED_LIB",
     "GTASA_WITH_ZLIB_LIBPNG=1", "GTASA_WITH_LIBJPEG=1", "PNG_USER_MEM_SUPPORTED", "PNG_NO_PROGRESSIVE_READ", "PNG_NO_STDIO",
-    "PNG_NO_READ_iTXt", "PNG_NO_WRITE_iTXt", "PNG_NO_WRITE_tIME")]
+    "PNG_NO_READ_iTXt", "PNG_NO_WRITE_iTXt", "PNG_NO_WRITE_tIME",
+    # campos privados con offsetof (port/CampoX86.h): va junto con -Xclang -fno-access-control (FLAGS_ACCESO)
+    "NOTSA_SIN_CONTROL_ACCESO",
+    # audio con la interfaz de DirectSound sobre el mezclador propio (port/dsound_compat.h)
+    "USE_DSOUND")]
+FLAGS_ACCESO = ["-Xclang", "-fno-access-control"]
 
 ERR_RX = re.compile(r"^(?P<file>(?:[A-Za-z]:)?[^:\n]+):(?P<line>\d+):(?P<col>\d+): (?P<kind>fatal error|error): (?P<msg>.*)$", re.M)
 
@@ -41,7 +46,8 @@ def include_dirs() -> list[str]:
         rsp = ROOT / "upstream/resa/reversing/FnFase8/cl.rsp"
     text = rsp.read_text(encoding="utf-8")
     dirs = [m.group(1).replace("\\", "/") for m in re.finditer(r'/I"@RAIZ@\\([^"]*)"', text)]
-    out = [str(ENGINE / d) for d in dirs]
+    # cabeceras de sistema de Windows que el port implementa (d3d9.h...): solo existen en el build de Android
+    out = [str(ENGINE / "source/port/cabeceras_sistema")] + [str(ENGINE / d) for d in dirs]
     # cabeceras de terceros de la cache de Conan (solo cabeceras: son portables)
     for pkg in sorted(CONAN.glob("*")) + sorted((CONAN / "b").glob("*")):
         inc = pkg / "p" / "include"
@@ -63,7 +69,7 @@ def normalize(msg: str) -> str:
 
 def probe(cpp: Path, incs: list[str], extra: list[str]) -> dict:
     args = [str(CLANG), "--target=aarch64-linux-android26", "-std=c++23", "-fsyntax-only", "-ferror-limit=25", "-w",
-            "-fms-extensions", "-DNOTSA_PORT_ANDROID=1", *DEFINES, *extra]
+            "-fms-extensions", "-DNOTSA_PORT_ANDROID=1", *FLAGS_ACCESO, *DEFINES, *extra]
     args += [f"-I{d}" for d in incs]
     args.append(str(cpp))
     flags = 0x00004000 if sys.platform == "win32" else 0  # BELOW_NORMAL_PRIORITY_CLASS
