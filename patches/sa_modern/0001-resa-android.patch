@@ -60,7 +60,7 @@ index 56e8818..aeeb186 100644
                  }
                  if (rateTrace)
 diff --git a/port/linux/platform/win32.cpp b/port/linux/platform/win32.cpp
-index 0791b9d..4d40008 100644
+index 0791b9d..f956410 100644
 --- a/port/linux/platform/win32.cpp
 +++ b/port/linux/platform/win32.cpp
 @@ -848,7 +848,7 @@ static ssize_t TextRead(void *cookie, char *buffer, size_t size)
@@ -72,7 +72,31 @@ index 0791b9d..4d40008 100644
  // macOS has BSD's funopen where glibc has fopencookie (docs/macos-port.md#platform-layer)
  static int TextReadBSD(void *cookie, char *buffer, int size)
  {
-@@ -890,7 +890,7 @@ FILE *gtasa_fopen(const char *name, const char *mode)
+@@ -881,16 +881,31 @@ static int TextClose(void *cookie)
+     return result;
+ }
+ 
++#ifdef __ANDROID__
++// reSA Android Evolved: el modloader (native/sa/android/modloader.cpp) da el archivo de un mod que sustituye a ese
++const char *resa_modloader_sustituto(const char *ruta);
++#endif
++
+ FILE *gtasa_fopen(const char *name, const char *mode)
+ {
++#ifdef __ANDROID__
++    std::string ruta = ResolvePath(name);
++    if (!strchr(mode, 'w') && !strchr(mode, 'a') && !strchr(mode, '+')) {
++        const char *sustituto = resa_modloader_sustituto(ruta.c_str());
++        if (sustituto)
++            ruta = sustituto;
++    }
++    FILE *file = fopen(ruta.c_str(), mode);
++#else
+     FILE *file = fopen(ResolvePath(name).c_str(), mode);
++#endif
+     if (!file && getenv("GTASA_PORT_TRACE"))
+         fprintf(stderr, "fopen: no %s (%s)\n", name, ResolvePath(name).c_str());
+     if (!file || strchr(mode, 'b') || strchr(mode, 'w') || strchr(mode, 'a') || strchr(mode, '+'))
          return file;
      TextReader *reader = new TextReader;
      reader->file = file;
@@ -210,6 +234,33 @@ index 645937e..c8ccaa2 100644
      CommandsExecuted = 0;
      ScriptsUpdated = 0;
      {
+diff --git a/src/Game/Core/Main.cpp b/src/Game/Core/Main.cpp
+index dfbf7fa..55b1074 100644
+--- a/src/Game/Core/Main.cpp
++++ b/src/Game/Core/Main.cpp
+@@ -550,6 +550,10 @@ void TheGame()
+     LoadingScreen("Starting Game", NULL, NULL);
+ }
+ 
++#ifdef __ANDROID__
++void ResaCleoRenderizar();
++#endif
++
+ void RenderScene()
+ {
+     bool bUnderWater = CWeather::UnderWaterness > 0.0f;
+@@ -581,6 +585,11 @@ void RenderScene()
+ 
+     CRenderer::RenderEverythingBarRoads();
+ 
++#ifdef __ANDROID__
++    // reSA Android Evolved: los objetos de render de los scripts CLEO+ (native/sa/android/cleo_plus.cpp)
++    ResaCleoRenderizar();
++#endif
++
+     g_breakMan.Render(false);
+ 
+     CRenderer::RenderFadingInUnderwaterEntities();
 diff --git a/src/Game/Core/dma.h b/src/Game/Core/dma.h
 index c66b04d..33c4d3c 100644
 --- a/src/Game/Core/dma.h
@@ -429,6 +480,37 @@ index b982fa8..d65b708 100644
          else
              ms_fAspectRatio = WIDESCREEN_ASPECTRATIO;
      }
+diff --git a/src/Game/Renderer/streaming.cpp b/src/Game/Renderer/streaming.cpp
+index 06b0509..33c0491 100644
+--- a/src/Game/Renderer/streaming.cpp
++++ b/src/Game/Renderer/streaming.cpp
+@@ -303,6 +303,10 @@ bool CStreaming::IsInitialised()
+     return ms_bIsInitialised;
+ }
+ 
++#ifdef __ANDROID__
++extern "C" const char *resa_modloader_imagen();
++#endif
++
+ void CStreaming::InitImageList()
+ {
+     for (int32 i = 0; i < NUM_STREAMING_FILES; i++)
+@@ -311,6 +315,15 @@ void CStreaming::InitImageList()
+         ms_files[i].m_lsn = 0;
+     }
+ 
++#ifdef __ANDROID__
++    // reSA Android Evolved: el .img de los mods de la carpeta modloader va antes que gta3.img, para que sus entradas
++    // ganen (LoadCdDirectory se queda con la primera de cada nombre)
++    {
++        const char *modloader = resa_modloader_imagen();
++        if (modloader)
++            AddImageToList(modloader, true);
++    }
++#endif
+     gGta3ImageIndex = AddImageToList("MODELS\\GTA3.IMG", true);
+     gGtaIntImageIndex = AddImageToList("MODELS\\GTA_INT.IMG", true);
+ }
 diff --git a/src/Game/SaveLoad/savegame_overlay.cpp b/src/Game/SaveLoad/savegame_overlay.cpp
 index 2a0b712..b9bc2d9 100644
 --- a/src/Game/SaveLoad/savegame_overlay.cpp

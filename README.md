@@ -19,10 +19,23 @@ Adaptación nativa en desarrollo de **Grand Theft Auto: San Andreas** (PC, 2005)
 | APK con el juego | 🚧 Arranca y se juega en un Redmi Note 8: menús, partida nueva, cinemáticas, a pie y en bici |
 | Controles táctiles en el juego | 🚧 Mando virtual por contexto (a pie, combate, coche, moto, bici, barco, aire, tren), editor de posiciones, temas e importación de diseños propios |
 | HUD para móvil | 🚧 Radar arriba a la izquierda, HUD 1,3× y ayudas centradas |
-| Scripts CLEO | 🚧 `.cs` de `<datos>/cleo`: textos, formato, hilos, `cleo_call`, archivos y GXT propios, y teclas de PC con los botones extra del editor (sin acceso a la memoria del exe de PC) |
+| Scripts CLEO | 🚧 `.cs` de `<datos>/cleo`: textos, formato, hilos, `cleo_call`, archivos, `.ini`, audio (mp3, ogg, wav, también en 3D), GXT propios, parte de CLEO+ (modelos especiales, objetos de render, pools, tiempo) y teclas de PC con los botones extra del editor (sin acceso a la memoria del exe de PC) |
+| Mods | 🚧 Carpeta `<datos>/modloader` con la organización del ModLoader de PC: modelos, texturas, `.img`, archivos de datos y scripts `.cs`; lista de mods cargados en el botón **Mods** del editor de controles ([ver abajo](#mods)) |
 | Calidad e informes | 🚧 Resolución de render (100–50 %) y límite de 30 o 60 FPS en el editor; tras un fallo, informe en GitHub Issues ya rellenado con el registro |
 
-Es una versión **en pruebas**, todavía no una versión publicada. El detalle de cada hito, con sus límites, está en [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+Es una versión **en pruebas**; el APK de prueba está en [Releases](https://github.com/codepdbh/resa-android-evolved/releases). El detalle de cada hito, con sus límites, está en [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+
+## Mods
+
+Solo funcionan los mods de **archivos** y los **scripts CLEO**. Los plugins de Windows (`.asi`, `.dll`, `.cleo`) **no funcionan**: son código para procesadores de PC que modifica la memoria del `gta_sa.exe` original, y en Android ni ese procesador ni ese ejecutable existen. Algunos ejemplos que no funcionan: HelmetMod, SilentPatch, SkyGfx y Widescreen Fix.
+
+| Tipo | Dónde | Qué funciona |
+| --- | --- | --- |
+| Scripts CLEO | `<datos>/cleo/` | `.cs` y los `.cs`/`.csa` de los mods de ModLoader, con las órdenes de CLEO 4, IniFiles, AudioStreams y la parte común de CLEO+ y newOpcodes. Un script con una orden que falta se detiene y el botón **Mods** dice cuál |
+| Modelos y texturas | `<datos>/modloader/<mod>/` | `.dff`, `.txd`, `.col`, `.ifp`, `.rrr` y `.scm` sueltos, y los `.img` de los mods: reemplazan a los del juego |
+| Datos | `<datos>/modloader/<mod>/` | `handling.cfg`, `.ide`, `.ipl`, `.dat`, `.gxt`, `.zon`, `.grp`, `.fxp`, `.ped`: reemplazan al archivo del juego con el mismo nombre |
+
+Cada mod va en su propia carpeta dentro de `modloader`, y se puede copiar tal cual la carpeta de un mod de PC. Si dos mods traen el mismo archivo, gana el de la carpeta que va antes por orden alfabético. Una carpeta que empieza por `_` queda desactivada. Tras añadir o quitar un mod hay que reiniciar el juego. El botón **Mods** de los ajustes del editor de controles lista lo que se cargó, y los scripts que se detuvieron con su motivo.
 
 ## Capturas
 
@@ -70,5 +83,6 @@ ctest --test-dir .build/desktop -C Debug --output-on-failure
 - [re3](https://github.com/GTAmodding/re3), [librw](https://github.com/aap/librw) y [openSA](https://github.com/LakoMoor/openSA), como referencias.
 - [SilentPatch](https://github.com/CookiePLMonster/SilentPatch) (MIT), integrado en ReSA.
 - Tipografía [Inter](https://rsms.me/inter/) (SIL Open Font License).
+- [minimp3](https://github.com/lieff/minimp3) (CC0), para el audio de los scripts CLEO.
 
 Grand Theft Auto y San Andreas son marcas de Take-Two Interactive Software. Este proyecto no está respaldado ni aprobado por ellos.

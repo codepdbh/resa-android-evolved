@@ -91,17 +91,21 @@ extern "C" int resa_clase_arma()
 // ---- los fotogramas por segundo: el bucle del juego (osw_linux.cpp, GS_PLAYING_GAME) llama una vez por fotograma ----
 
 #include <android/log.h>
+#include <stdio.h>
 #include <time.h>
 #include "skeleton/skeleton.h"
 
 static volatile float gFps;
 
 extern "C" int resa_camara_raton();
+void CleoAudioFotograma();
 
 extern "C" void resa_fotograma()
 {
     // la camara tactil como raton (MandoTactil.java la cambia a stick mientras se fija un objetivo)
     CCamera::m_bUseMouse3rdPerson = resa_camara_raton() != 0;
+    // el audio de los scripts CLEO sigue a lo suyo y se pausa con el juego
+    CleoAudioFotograma();
     static long long inicio, ultimoLog;
     static int cuenta;
     struct timespec t;
@@ -116,8 +120,7 @@ extern "C" void resa_fotograma()
         inicio = ahora;
         if (ahora - ultimoLog >= 10000) {
             ultimoLog = ahora;
-            __android_log_print(ANDROID_LOG_INFO, "reSA", "fps: %.1f (%dx%d)", gFps, RsGlobal.screenWidth,
-                                RsGlobal.screenHeight);
+            fprintf(stderr, "fps: %.1f (%dx%d)\n", gFps, RsGlobal.screenWidth, RsGlobal.screenHeight);
         }
     }
 }

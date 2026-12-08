@@ -138,6 +138,11 @@ final class MandoTactil extends View {
 
     private static final int BOTON = 0, STICK = 1, STICK_DINAMICO = 2, CAMARA = 3;
     private static final long PULSACION_MS = 90;  // lo que dura una pulsacion corta: el juego lee el mando cada fotograma
+    // tocar de nuevo antes de que acabe esa pulsacion: el boton se suelta este rato, para que el juego vea otro toque (la
+    // bici y correr suben con toques seguidos: CPad::SprintJustDown); mas que un fotograma del juego a 20-30 fps
+    private static final long HUECO_MS = 50;
+    // un boton "repeat" (pedalear rapido) sostenido: toca solo, a este ritmo (pulsado y suelto)
+    private static final long REPETIR_MS = 70;
     private static final float ZONA_MUERTA = 0.12f;
 
     private static final class Control {
@@ -157,6 +162,8 @@ final class MandoTactil extends View {
         int puntero = -1;
         float origenX, origenY, dedoX, dedoY;
         long hastaMs;
+        boolean repetir;              // behavior "repeat": sostenido, son toques seguidos
+        long pausaHastaMs, desdeMs;   // el hueco entre dos toques rapidos; cuando bajo el dedo
         // un boton extra del jugador (teclas de PC o una combinacion del mando)
         Extra extra;
         boolean extraActivo, teclasAbajo;
@@ -336,6 +343,7 @@ final class MandoTactil extends View {
             if (c.tipo == BOTON && c.boton == SIN_BOTON) continue;  // sin equivalente en el mando de PC (aun)
             // "release" pulsa al soltar el dedo; el salto de la bici no: el juego carga mientras se sostiene
             c.soltar = "release".equals(accion.optString("behavior")) && c.boton != L1;
+            c.repetir = "repeat".equals(accion.optString("behavior"));
             c.derecha = e.getString("anchor").equals("right");
             c.x = (float) e.getDouble("x");
             c.y = (float) e.getDouble("y");
@@ -555,6 +563,10 @@ final class MandoTactil extends View {
             c.dedoY = y;
             if (c.tipo == CAMARA) { punteroCamara = id; camaraX = x; camaraY = y; }
             if (c.tipo == BOTON) {
+                long ahora = System.currentTimeMillis();
+                if (!c.soltar && c.hastaMs > ahora) c.pausaHastaMs = ahora + HUECO_MS;
+                if (!c.soltar) c.hastaMs = 0;
+                c.desdeMs = ahora;
                 vibrar();
                 if (alternable(c.accion)) c.extraActivo = !c.extraActivo;
                 if (c.boton == TECLA_ESC) tecla(111 /* KeyEvent.KEYCODE_ESCAPE */);
@@ -952,7 +964,7 @@ final class MandoTactil extends View {
             cambiar("combat".equals(nombre) ? nombre + "#" + clase : nombre);
         }
         Arrays.fill(ejes, 0);
-        int botones = 0, dx = 0, dy = 0;
+        int botones = 0, apagar = 0, dx = 0, dy = 0;
         boolean apuntando = false, raton = camaraTactil;
         if (!editando) {
             for (Control c : controles) {
@@ -979,6 +991,14 @@ final class MandoTactil extends View {
                     : c.soltar ? c.puntero < 0 && c.hastaMs > ahora : c.puntero >= 0 || c.hastaMs > ahora;
                 if (pulsado && alternable(c.accion)) apuntando = true;
                 if (!pulsado) continue;
+                // el hueco entre dos toques rapidos, y la mitad suelta de cada toque de un boton "repeat": el bit sale
+                // apagado aunque otro boton lo pulse (pedalear sostenido y pedalear rapido son el mismo boton A)
+                boolean hueco = c.pausaHastaMs > ahora
+                    || (c.repetir && c.puntero >= 0 && ((ahora - c.desdeMs) / REPETIR_MS) % 2 == 1);
+                if (hueco) {
+                    if (c.boton >= 0) apagar |= 1 << c.boton;
+                    continue;
+                }
                 switch (c.boton) {
                     case TECLA_ESC: break;  // ya se mando como tecla al pulsar
                     case ES_L2: ejes[GATILLO_L] = 1; break;
@@ -1006,6 +1026,7 @@ final class MandoTactil extends View {
             }
         }
         camaraDX = camaraDY = 0;
+        botones &= ~apagar;
         try {
             nativeEstado(ejes, botones);
             nativeCamara(dx, dy, raton);
@@ -1354,6 +1375,10 @@ final class MandoTactil extends View {
                 avisarReinicio();
             }));
             botones.add(new Pildora(Textos.t(Textos.RESTABLECER_TODO), false, this::restablecer));
+            botones.add(new Pildora(Textos.t(Textos.MODS), false, () -> {
+                if (getContext() instanceof android.app.Activity)
+                    MenuMods.mostrar((android.app.Activity) getContext());
+            }));
             botones.add(new Pildora(Textos.t(Textos.ENVIAR_LOGS), false, () -> {
                 if (getContext() instanceof android.app.Activity)
                     InformeFallos.abrirIssue((android.app.Activity) getContext(), "registro enviado desde el juego");

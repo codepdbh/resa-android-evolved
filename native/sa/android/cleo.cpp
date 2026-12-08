@@ -19,12 +19,16 @@
 #include "Text/messages.h"
 #include "Text/text.h"
 #include "Core/Timer.h"
+#include "Core/Pools.h"
+#include "Vehicles/Vehicle.h"
+#include "Vehicles/handlingMgr.h"
+#include "cleo_interno.h"
 
-#include <android/log.h>
 #include <dirent.h>
 #include <errno.h>
 #include <fnmatch.h>
 #include <math.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,14 +40,26 @@
 #include <string>
 #include <vector>
 
-#define LOG(...) __android_log_print(ANDROID_LOG_INFO, "reSA", __VA_ARGS__)
+#define LOG cleo::Log
 
 extern "C" const char *resa_carpeta_datos();
+void ResaModloaderScripts(std::vector<std::string> *salida);
 
-namespace {
+namespace cleo {
+
+// stderr va a logcat y a <datos>/logs/ultimo.log (sdl_main.cpp): el informe de fallos y el jugador lo ven
+void Log(const char *formato, ...)
+{
+    char linea[512];
+    va_list args;
+    va_start(args, formato);
+    vsnprintf(linea, sizeof(linea) - 1, formato, args);
+    va_end(args);
+    strcat(linea, "\n");
+    fputs(linea, stderr);
+}
 
 const int PRIMERA_ORDEN_CLEO = 0x0A8C;
-const int MAX_TEXTO = 256;
 
 // ---- los scripts CLEO: su codigo, que slots del juego son de CLEO y su pila de cleo_call ----
 
@@ -57,13 +73,27 @@ struct EstadoScript
 {
     bool cleo;
     std::vector<Llamada> pila;
+    std::string archivo;  // el archivo del que salio (para la lista de mods)
 };
 
-EstadoScript estados[NUM_SCRIPTS];
-std::vector<UInt8 *> codigos;  // liberados al reiniciar los scripts (nueva partida, cargar)
-bool pendiente;                // arrancar los de la carpeta en el proximo CTheScripts::Process
-Int32 compartidas[0x400];      // 0AB3, 0AB4
-std::string carpetaActual;     // 0A99
+// ---- la lista de mods (<datos>/logs/mods.txt, que ensena MenuMods.java) ----
+
+struct InfoMod
+{
+    std::string tipo;   // script (de la carpeta), hijo (lo arranca otro script), plugin (.asi/.dll: no compatible)
+    int arranques;
+    std::string error;  // por que se paro: "orden:0E2D", "lectura", "plugin" (MenuMods.java lo traduce)
+};
+
+static std::map<std::string, InfoMod> mods;
+static std::string modsEscrito;  // lo ultimo escrito, para no escribir lo mismo
+static UInt32 modsHora;
+
+static EstadoScript estados[NUM_SCRIPTS];
+static std::vector<UInt8 *> codigos;  // liberados al reiniciar los scripts (nueva partida, cargar)
+static bool pendiente;                // arrancar los de la carpeta en el proximo CTheScripts::Process
+static Int32 compartidas[0x400];      // 0AB3, 0AB4
+static std::string carpetaActual;     // 0A99
 
 EstadoScript *Estado(CRunningScript *s)
 {
@@ -97,11 +127,11 @@ std::string Ruta(const char *nombre)
 
 // ---- asas: lo que en CLEO de PC eran punteros de 32 bits ----
 
-std::map<Int32, std::string> textos;  // buferes de texto (0AC8, 0AD3 sobre una variable entera)
-std::map<Int32, FILE *> archivos;
-std::map<Int32, DIR *> busquedas;
-std::map<Int32, std::string> patrones;
-Int32 siguienteAsa = 0x7E000001;
+static std::map<Int32, std::string> textos;  // buferes de texto (0AC8, 0AD3 sobre una variable entera)
+static std::map<Int32, FILE *> archivos;
+static std::map<Int32, DIR *> busquedas;
+static std::map<Int32, std::string> patrones;
+static Int32 siguienteAsa = 0x7E000001;
 
 Int32 NuevaAsa()
 {
@@ -263,7 +293,7 @@ const char *Duradero(const std::string &t)
 
 // ---- GXT propios (0ADF) ----
 
-std::map<std::string, std::string> gxt;
+static std::map<std::string, std::string> gxt;
 
 // ---- arrancar los scripts de la carpeta ----
 
@@ -290,12 +320,17 @@ UInt8 *LeerArchivo(const std::string &ruta, long *tam)
     return codigo;
 }
 
-CRunningScript *Arrancar(const std::string &ruta)
+CRunningScript *Arrancar(const std::string &ruta, bool hijo)
 {
+    std::string base = ruta.substr(ruta.find_last_of('/') + 1);
+    InfoMod &info = mods[base];
+    if (info.tipo.empty())
+        info.tipo = hijo ? "hijo" : "script";
     long tam = 0;
     UInt8 *codigo = LeerArchivo(ruta, &tam);
     if (!codigo) {
         LOG("cleo: no se pudo leer %s", ruta.c_str());
+        info.error = "lectura";
         return NULL;
     }
     CRunningScript *s = CTheScripts::StartNewScript(codigo);
@@ -317,28 +352,51 @@ CRunningScript *Arrancar(const std::string &ruta)
     if (e) {
         e->cleo = true;
         e->pila.clear();
+        e->archivo = base;
     }
-    LOG("cleo: %s (%ld bytes)", ruta.c_str(), tam);
+    info.arranques++;
+    if (info.arranques <= 3)
+        LOG("cleo: %s (%ld bytes)", ruta.c_str(), tam);
     return s;
+}
+
+static int partidas;
+
+int Partidas()
+{
+    return partidas;
 }
 
 void ArrancarCarpeta()
 {
+    partidas++;
     std::string dir = CarpetaCleo();
     DIR *d = opendir(dir.c_str());
-    if (!d)
-        return;
     std::vector<std::string> nombres;
-    for (struct dirent *e; (e = readdir(d)) != NULL;) {
+    for (struct dirent *e; d && (e = readdir(d)) != NULL;) {
         std::string n = e->d_name;
-        if (n.size() > 3 && (strcasecmp(n.c_str() + n.size() - 3, ".cs") == 0 ||
-                             (n.size() > 4 && strcasecmp(n.c_str() + n.size() - 4, ".csa") == 0)))
+        const char *ext = strrchr(n.c_str(), '.');
+        if (!ext)
+            continue;
+        if (strcasecmp(ext, ".cs") == 0 || strcasecmp(ext, ".csa") == 0)
             nombres.push_back(n);
+        // los plugins de Windows (x86) no se pueden cargar en Android: se dicen en la lista
+        else if (strcasecmp(ext, ".asi") == 0 || strcasecmp(ext, ".dll") == 0 || strcasecmp(ext, ".cleo") == 0) {
+            mods[n].tipo = "plugin";
+            mods[n].error = "plugin";
+            LOG("cleo: %s es un plugin de Windows (x86): no funciona en Android", n.c_str());
+        }
     }
-    closedir(d);
+    if (d)
+        closedir(d);
     std::sort(nombres.begin(), nombres.end());
     for (size_t i = 0; i < nombres.size(); i++)
-        Arrancar(dir + "/" + nombres[i]);
+        Arrancar(dir + "/" + nombres[i], false);
+    // y los de los mods de la carpeta modloader (modloader.cpp)
+    std::vector<std::string> deMods;
+    ResaModloaderScripts(&deMods);
+    for (size_t i = 0; i < deMods.size(); i++)
+        Arrancar(deMods[i], false);
     if (!nombres.empty())
         LOG("cleo: %d scripts en %s", (int)nombres.size(), dir.c_str());
 }
@@ -348,12 +406,179 @@ Int8 Terminar(CRunningScript *s)
     return s->ProcessCommands0To99(COMMAND_TERMINATE_THIS_SCRIPT);
 }
 
-}  // namespace
+// mods.txt: archivo, tipo, scripts suyos en marcha, veces arrancado y el error (separados por tabuladores)
+void EscribirMods(bool ahora)
+{
+    if (!ahora && CTimer::m_snTimeInMillisecondsNonClipped - modsHora < 2000)
+        return;
+    modsHora = CTimer::m_snTimeInMillisecondsNonClipped;
+    std::map<std::string, int> activos;
+    for (CRunningScript *o = CTheScripts::pActiveScripts; o; o = o->pNext) {
+        EstadoScript *e = Estado(o);
+        if (e && e->cleo)
+            activos[e->archivo]++;
+    }
+    std::string texto;
+    for (std::map<std::string, InfoMod>::iterator m = mods.begin(); m != mods.end(); ++m) {
+        char linea[600];
+        snprintf(linea, sizeof(linea), "%s\t%s\t%d\t%d\t%s\n", m->first.c_str(), m->second.tipo.c_str(),
+                 activos[m->first], m->second.arranques, m->second.error.c_str());
+        texto += linea;
+    }
+    if (texto == modsEscrito)
+        return;
+    modsEscrito = texto;
+    std::string ruta = std::string(resa_carpeta_datos()) + "/logs/mods.txt";
+    FILE *f = fopen(ruta.c_str(), "w");
+    if (f) {
+        fputs(texto.c_str(), f);
+        fclose(f);
+    }
+}
+
+// ---- archivos .ini (las ordenes 0AF0-0AF5, como GetPrivateProfileString de Windows) ----
+
+std::string Recortar(const std::string &t)
+{
+    size_t a = t.find_first_not_of(" \t\r\n");
+    if (a == std::string::npos)
+        return "";
+    size_t b = t.find_last_not_of(" \t\r\n");
+    return t.substr(a, b - a + 1);
+}
+
+std::vector<std::string> LeerLineas(const std::string &ruta, bool *crlf)
+{
+    std::vector<std::string> lineas;
+    FILE *f = fopen(ruta.c_str(), "rb");
+    *crlf = true;
+    if (!f)
+        return lineas;
+    std::string todo;
+    char buf[4096];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof(buf), f)) > 0)
+        todo.append(buf, n);
+    fclose(f);
+    *crlf = todo.find("\r\n") != std::string::npos || todo.find('\n') == std::string::npos;
+    size_t i = 0;
+    while (i < todo.size()) {
+        size_t fin = todo.find('\n', i);
+        if (fin == std::string::npos)
+            fin = todo.size();
+        std::string l = todo.substr(i, fin - i);
+        if (!l.empty() && l[l.size() - 1] == '\r')
+            l.erase(l.size() - 1);
+        lineas.push_back(l);
+        i = fin + 1;
+    }
+    return lineas;
+}
+
+// el indice de la linea "[seccion]", o -1
+int BuscarSeccion(const std::vector<std::string> &lineas, const char *seccion)
+{
+    for (size_t i = 0; i < lineas.size(); i++) {
+        std::string l = Recortar(lineas[i]);
+        if (l.size() >= 2 && l[0] == '[') {
+            size_t cierre = l.find(']');
+            if (cierre != std::string::npos && strcasecmp(Recortar(l.substr(1, cierre - 1)).c_str(), seccion) == 0)
+                return (int)i;
+        }
+    }
+    return -1;
+}
+
+// la linea de la clave en la seccion (hasta la siguiente), o -1; *fin, la ultima linea con algo de la seccion
+int BuscarClave(const std::vector<std::string> &lineas, int seccion, const char *clave, int *fin)
+{
+    *fin = seccion;
+    for (size_t i = seccion + 1; i < lineas.size(); i++) {
+        std::string l = Recortar(lineas[i]);
+        if (!l.empty() && l[0] == '[')
+            break;
+        if (!l.empty())
+            *fin = (int)i;
+        if (l.empty() || l[0] == ';' || l[0] == '#')
+            continue;
+        size_t igual = l.find('=');
+        if (igual != std::string::npos && strcasecmp(Recortar(l.substr(0, igual)).c_str(), clave) == 0)
+            return (int)i;
+    }
+    return -1;
+}
+
+bool LeerIni(const char *archivo, const char *seccion, const char *clave, std::string *valor)
+{
+    bool crlf;
+    std::vector<std::string> lineas = LeerLineas(Ruta(archivo), &crlf);
+    int s = BuscarSeccion(lineas, seccion), fin;
+    if (s < 0)
+        return false;
+    int k = BuscarClave(lineas, s, clave, &fin);
+    if (k < 0)
+        return false;
+    std::string v = Recortar(lineas[k].substr(lineas[k].find('=') + 1));
+    // como Windows: sin las comillas de alrededor
+    if (v.size() >= 2 && (v[0] == '"' || v[0] == '\'') && v[v.size() - 1] == v[0])
+        v = v.substr(1, v.size() - 2);
+    *valor = v;
+    return true;
+}
+
+bool EscribirIni(const char *archivo, const char *seccion, const char *clave, const char *valor)
+{
+    bool crlf;
+    std::string ruta = Ruta(archivo);
+    std::vector<std::string> lineas = LeerLineas(ruta, &crlf);
+    std::string nueva = std::string(clave) + "=" + valor;
+    int s = BuscarSeccion(lineas, seccion), fin;
+    if (s < 0) {
+        if (!lineas.empty() && !Recortar(lineas.back()).empty())
+            lineas.push_back("");
+        lineas.push_back(std::string("[") + seccion + "]");
+        lineas.push_back(nueva);
+    } else {
+        int k = BuscarClave(lineas, s, clave, &fin);
+        if (k >= 0)
+            lineas[k] = nueva;
+        else
+            lineas.insert(lineas.begin() + fin + 1, nueva);
+    }
+    // sin la linea vacia del final que deja el ultimo salto
+    while (!lineas.empty() && lineas.back().empty())
+        lineas.pop_back();
+    FILE *f = fopen(ruta.c_str(), "wb");
+    if (!f)
+        return false;
+    for (size_t i = 0; i < lineas.size(); i++) {
+        fputs(lineas[i].c_str(), f);
+        fputs(crlf ? "\r\n" : "\n", f);
+    }
+    fclose(f);
+    return true;
+}
+
+}  // namespace cleo
+
+using namespace cleo;
 
 // ---- las teclas de PC de los botones extra (MandoTactil.java, desde el hilo de la interfaz) ----
 
 namespace {
 volatile unsigned char teclas[256];  // cuantas veces esta abajo cada codigo virtual de Windows
+}
+
+bool cleo::TeclaAbajo(int vk)
+{
+    if (vk <= 0 || vk > 255)
+        return false;
+    if (teclas[vk] > 0)
+        return true;
+    // la generica tambien con las de izquierda o derecha (VK_SHIFT con VK_RSHIFT...)
+    if (vk >= 0x10 && vk <= 0x12)
+        return teclas[0xA0 + (vk - 0x10) * 2] > 0 || teclas[0xA1 + (vk - 0x10) * 2] > 0;
+    return false;
 }
 
 extern "C" void resa_cleo_tecla(int vk, int abajo)
@@ -381,6 +606,7 @@ void ResaCleoReiniciar()
     for (int i = 0; i < NUM_SCRIPTS; i++) {
         estados[i].cleo = false;
         estados[i].pila.clear();
+        estados[i].archivo.clear();
     }
     // Init ya vacio todos los slots: el codigo de antes no lo usa nadie
     for (size_t i = 0; i < codigos.size(); i++)
@@ -388,15 +614,23 @@ void ResaCleoReiniciar()
     codigos.clear();
     pendiente = true;
     carpetaActual.clear();
+    mods.clear();
+    modsEscrito.clear();
+    CleoAudioReiniciar();
+    CleoPlusReiniciar();
 }
 
 // CTheScripts::Process, al principio: con la partida ya en marcha (cargada) se arrancan los de la carpeta
 void ResaCleoProcesar()
 {
-    if (!pendiente)
+    CleoPlusFotograma();
+    if (!pendiente) {
+        EscribirMods(false);
         return;
+    }
     pendiente = false;
     ArrancarCarpeta();
+    EscribirMods(true);
 }
 
 // CRunningScript::Init: un slot se usa de nuevo
@@ -406,6 +640,7 @@ void ResaCleoOlvidar(CRunningScript *s)
     if (e) {
         e->cleo = false;
         e->pila.clear();
+        e->archivo.clear();
     }
 }
 
@@ -431,7 +666,9 @@ bool ResaCleoComando(CRunningScript *s, Int32 orden, Int8 *r)
     if (orden < PRIMERA_ORDEN_CLEO)
         return false;
     *r = 0;
-    char t1[MAX_TEXTO], t2[MAX_TEXTO];
+    if (CleoAudio(s, orden, r) || CleoPlus(s, orden, r))
+        return true;
+    char t1[MAX_TEXTO], t2[MAX_TEXTO], t3[MAX_TEXTO];
     switch (orden) {
     case 0x0A8C:  // write_memory addr size value virtual_protect
         SaltarEnteros(s, 4);
@@ -467,7 +704,7 @@ bool ResaCleoComando(CRunningScript *s, Int32 orden, Int8 *r)
         if (ruta.find('.') == std::string::npos)
             ruta += orden == 0x0A94 ? ".cm" : ".cs";
         std::string completa = ruta[0] == '/' ? ruta : CarpetaCleo() + "/" + ruta;
-        CRunningScript *nuevo = Arrancar(completa);
+        CRunningScript *nuevo = Arrancar(completa, true);
         int i = 0;
         while (Tipo(s) != ARGLIST_END) {
             Int32 v;
@@ -615,39 +852,26 @@ bool ResaCleoComando(CRunningScript *s, Int32 orden, Int8 *r)
     case 0x0AA9:  // is_game_version_original
         s->UpdateCompareFlag(true);
         return true;
-    case 0x0AAA:  // get_script_struct_named "nombre" -> ptr
+    case 0x0AAA: {  // get_script_struct_named "nombre" -> ptr (0 si no esta en marcha)
         Texto(s, t1, sizeof(t1));
-        GuardarEntero(s, 0);
-        s->UpdateCompareFlag(false);
+        Int32 hallado = 0;
+        for (CRunningScript *o = CTheScripts::pActiveScripts; o; o = o->pNext)
+            if (strncasecmp(o->ScriptName, t1, SCRIPT_TEXT_LABEL_LENGTH) == 0) {
+                hallado = 0x7D000000 + (Int32)(o - CTheScripts::ScriptsArray);
+                break;
+            }
+        GuardarEntero(s, hallado);
+        s->UpdateCompareFlag(hallado != 0);
         return true;
+    }
     case 0x0AAB: {  // does_file_exist "ruta"
         Texto(s, t1, sizeof(t1));
         struct stat st;
         s->UpdateCompareFlag(stat(Ruta(t1).c_str(), &st) == 0);
         return true;
     }
-    case 0x0AAC:  // load_audio_stream "ruta" -> h (sin flujos de audio aun)
-        Texto(s, t1, sizeof(t1));
-        GuardarEntero(s, 0);
-        s->UpdateCompareFlag(false);
-        return true;
-    case 0x0AAD:  // set_audio_stream_state h state
-        SaltarEnteros(s, 2);
-        return true;
-    case 0x0AAE:  // release_audio_stream h
-        Entero(s);
-        return true;
-    case 0x0AAF:  // get_audio_stream_length h -> len
-        Entero(s);
-        GuardarEntero(s, 0);
-        return true;
     case 0x0AB0: {  // is_key_pressed vk: los botones extra del mando tactil
-        Int32 vk = Entero(s);
-        bool abajo = vk > 0 && vk < 256 && teclas[vk] > 0;
-        // la generica tambien con las de izquierda o derecha (VK_SHIFT con VK_RSHIFT...)
-        if (!abajo && vk >= 0x10 && vk <= 0x12)
-            abajo = teclas[0xA0 + (vk - 0x10) * 2] > 0 || teclas[0xA1 + (vk - 0x10) * 2] > 0;
-        s->UpdateCompareFlag(abajo);
+        s->UpdateCompareFlag(TeclaAbajo(Entero(s)));
         return true;
     }
     case 0x0AB1: {  // cleo_call @label nparams args... (los valores de vuelta se guardan al volver, con 0AB2)
@@ -726,6 +950,28 @@ bool ResaCleoComando(CRunningScript *s, Int32 orden, Int8 *r)
         GuardarReal(s, 0);
         s->UpdateCompareFlag(false);
         return true;
+    case 0x0AB7:    // get_car_number_of_gears car -> n
+    case 0x0AB8: {  // get_car_current_gear car -> n
+        CVehicle *v = CPools::GetVehiclePool().GetAt(Entero(s));
+        Int32 n = 0;
+        if (v)
+            n = orden == 0x0AB7 ? (v->pHandling ? v->pHandling->Transmission.m_nNumberOfGears : 0) : v->m_nCurrentGear;
+        GuardarEntero(s, n);
+        return true;
+    }
+    case 0x0ABD:    // is_car_siren_on car
+    case 0x0ABE: {  // is_car_engine_on car
+        CVehicle *v = CPools::GetVehiclePool().GetAt(Entero(s));
+        s->UpdateCompareFlag(v && (orden == 0x0ABD ? v->m_nVehicleFlags.bSirenOrAlarm : v->m_nVehicleFlags.bEngineOn));
+        return true;
+    }
+    case 0x0ABF: {  // set_car_engine_on car state
+        CVehicle *v = CPools::GetVehiclePool().GetAt(Entero(s));
+        Int32 encendido = Entero(s);
+        if (v)
+            v->SetEngineOn(encendido != 0);
+        return true;
+    }
     case 0x0ABA: {  // end_custom_thread_named "nombre"
         Texto(s, t1, sizeof(t1));
         for (CRunningScript *o = CTheScripts::pActiveScripts; o;) {
@@ -975,11 +1221,51 @@ bool ResaCleoComando(CRunningScript *s, Int32 orden, Int8 *r)
         GuardarReal(s, b > 0 && b != 1 ? logf(v) / logf(b) : 0);
         return true;
     }
+    case 0x0AF0:    // read_int_from_ini_file "ruta" "seccion" "clave" -> v
+    case 0x0AF2:    // read_float_from_ini_file
+    case 0x0AF4: {  // read_string_from_ini_file
+        Texto(s, t1, sizeof(t1));
+        Texto(s, t2, sizeof(t2));
+        Texto(s, t3, sizeof(t3));
+        std::string v;
+        bool ok = LeerIni(t1, t2, t3, &v);
+        if (orden == 0x0AF0)
+            GuardarEntero(s, ok ? (Int32)strtol(v.c_str(), NULL, 0) : (Int32)0x80000000);
+        else if (orden == 0x0AF2)
+            GuardarReal(s, ok ? (float)atof(v.c_str()) : 0.0f);
+        else
+            GuardarTexto(s, ok ? v.c_str() : "");
+        s->UpdateCompareFlag(ok);
+        return true;
+    }
+    case 0x0AF1:    // write_int_to_ini_file v "ruta" "seccion" "clave"
+    case 0x0AF3:    // write_float_to_ini_file
+    case 0x0AF5: {  // write_string_to_ini_file
+        char valor[MAX_TEXTO];
+        if (orden == 0x0AF1)
+            snprintf(valor, sizeof(valor), "%d", (int)Entero(s));
+        else if (orden == 0x0AF3)
+            snprintf(valor, sizeof(valor), "%g", (double)Real(s));
+        else
+            Texto(s, valor, sizeof(valor));
+        Texto(s, t1, sizeof(t1));
+        Texto(s, t2, sizeof(t2));
+        Texto(s, t3, sizeof(t3));
+        s->UpdateCompareFlag(EscribirIni(t1, t2, t3, valor));
+        return true;
+    }
     default: {
         static int dicho;
         if (dicho++ < 20)
             LOG("cleo: %.8s usa la orden %04X, que este motor aun no tiene: el script termina", s->ScriptName,
                 (unsigned)orden);
+        EstadoScript *e = Estado(s);
+        if (e && !e->archivo.empty()) {
+            char motivo[64];
+            snprintf(motivo, sizeof(motivo), "orden:%04X", (unsigned)orden);
+            mods[e->archivo].error = motivo;
+            EscribirMods(true);
+        }
         *r = Terminar(s);
         return true;
     }

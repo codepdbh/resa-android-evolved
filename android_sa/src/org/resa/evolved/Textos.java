@@ -14,7 +14,10 @@ final class Textos {
         AYUDA_NUEVO = 28, AYUDA_IMPORTAR = 29, NADA_IMPORTADO = 30, SIN_SELECTOR = 31, IMPORTADOS = 32,
         NO_SE_PUDO = 33, BOTON_EXTRA = 34, RESOLUCION = 35, LIMITE = 36, AL_REINICIAR = 37,
         ENVIAR_LOGS = 38, FALLO_TITULO = 39, FALLO_TEXTO = 40, ENVIAR_GITHUB = 41, COMPARTIR = 42, AHORA_NO = 43,
-        CAMARA_TACTIL = 44, CAMARA_STICK = 45, APUNTADO_FIJO = 46, APUNTADO_LIBRE = 47;
+        CAMARA_TACTIL = 44, CAMARA_STICK = 45, APUNTADO_FIJO = 46, APUNTADO_LIBRE = 47,
+        MODS = 48, MODS_TITULO = 49, MOD_EN_MARCHA = 50, MOD_EN_MARCHA_N = 51, MOD_TERMINADO = 52, MOD_PARADO = 53,
+        MOD_PLUGIN = 54, MOD_NO_LEIDO = 55, MOD_SIN_ARRANCAR = 56, MOD_HIJO = 57, MOD_NINGUNO = 58, CERRAR = 59,
+        MOD_RESUMEN = 60, MODLOADER = 61, ML_RESUMEN = 62, ML_NINGUNO = 63, ML_REINICIO = 64;
 
     private static final String[][] TEXTOS = {
         { // ingles
@@ -32,6 +35,14 @@ final class Textos {
             "The last game ended with an error. You can open a GitHub issue already filled in with your device and the end of the log (you review it before sending), or share the log.",
             "Report on GitHub", "Share log", "Not now",
             "Camera: touch", "Camera: stick", "Aim: lock-on", "Aim: free",
+            "Mods", "CLEO · %s", "Running", "Running (%d copies)", "Finished without errors",
+            "Stopped: uses command %s, which reSA does not have yet",
+            "Windows plugin (.asi/.dll): cannot run on Android", "Could not read the file",
+            "Not started yet: it starts when a game is loaded", "started by another script",
+            "There are no mods in the cleo folder", "Close", "%1$d running · %2$d stopped · %3$d not compatible",
+            "ModLoader · %s", "%1$d models/textures · %2$d data files · %3$d CLEO scripts",
+            "No mods in the modloader folder (one subfolder per mod)",
+            "Mods are loaded when the game starts: restart it after adding or removing one",
         },
         { // frances
             "Modifier les commandes · %s", "Glissez une commande pour la déplacer · touchez-la pour la régler",
@@ -49,6 +60,14 @@ final class Textos {
             "La dernière partie s'est terminée par une erreur. Vous pouvez ouvrir un ticket GitHub déjà rempli avec votre appareil et la fin du journal (vous le relisez avant l'envoi), ou partager le journal.",
             "Signaler sur GitHub", "Partager le journal", "Plus tard",
             "Caméra : tactile", "Caméra : stick", "Visée : verrouillage", "Visée : libre",
+            "Mods", "CLEO · %s", "En cours", "En cours (%d copies)", "Terminé sans erreur",
+            "Arrêté : utilise la commande %s, que reSA n'a pas encore",
+            "Plugin Windows (.asi/.dll) : ne fonctionne pas sur Android", "Impossible de lire le fichier",
+            "Pas encore lancé : démarre au chargement d'une partie", "lancé par un autre script",
+            "Aucun mod dans le dossier cleo", "Fermer", "%1$d en cours · %2$d arrêtés · %3$d incompatibles",
+            "ModLoader · %s", "%1$d modèles/textures · %2$d fichiers de données · %3$d scripts CLEO",
+            "Aucun mod dans le dossier modloader (un sous-dossier par mod)",
+            "Les mods se chargent au lancement du jeu : relancez-le après en avoir ajouté ou retiré un",
         },
         { // aleman
             "Steuerung bearbeiten · %s", "Element ziehen zum Verschieben · antippen zum Einstellen",
@@ -66,6 +85,14 @@ final class Textos {
             "Das letzte Spiel endete mit einem Fehler. Du kannst ein bereits ausgefülltes GitHub-Issue mit deinem Gerät und dem Ende des Logs öffnen (du prüfst es vor dem Senden) oder das Log teilen.",
             "Auf GitHub melden", "Log teilen", "Nicht jetzt",
             "Kamera: Touch", "Kamera: Stick", "Zielen: Aufschalten", "Zielen: frei",
+            "Mods", "CLEO · %s", "Läuft", "Läuft (%d Kopien)", "Ohne Fehler beendet",
+            "Gestoppt: nutzt Befehl %s, den reSA noch nicht hat",
+            "Windows-Plugin (.asi/.dll): läuft nicht unter Android", "Datei konnte nicht gelesen werden",
+            "Noch nicht gestartet: startet beim Laden eines Spielstands", "von einem anderen Skript gestartet",
+            "Keine Mods im Ordner cleo", "Schließen", "%1$d laufen · %2$d gestoppt · %3$d inkompatibel",
+            "ModLoader · %s", "%1$d Modelle/Texturen · %2$d Datendateien · %3$d CLEO-Skripte",
+            "Keine Mods im Ordner modloader (ein Unterordner pro Mod)",
+            "Mods werden beim Spielstart geladen: nach dem Hinzufügen oder Entfernen neu starten",
         },
         { // italiano
             "Modifica comandi · %s", "Trascina un comando per spostarlo · toccalo per regolarlo",
@@ -83,6 +110,14 @@ final class Textos {
             "L'ultima partita è terminata con un errore. Puoi aprire una issue su GitHub già compilata con il tuo dispositivo e la fine del log (la rivedi prima di inviarla), o condividere il log.",
             "Segnala su GitHub", "Condividi log", "Non ora",
             "Camera: touch", "Camera: stick", "Mira: aggancio", "Mira: libera",
+            "Mod", "CLEO · %s", "In esecuzione", "In esecuzione (%d copie)", "Terminato senza errori",
+            "Fermato: usa il comando %s, che reSA non ha ancora",
+            "Plugin Windows (.asi/.dll): non funziona su Android", "Impossibile leggere il file",
+            "Non ancora avviato: parte quando si carica una partita", "avviato da un altro script",
+            "Nessun mod nella cartella cleo", "Chiudi", "%1$d attivi · %2$d fermati · %3$d incompatibili",
+            "ModLoader · %s", "%1$d modelli/texture · %2$d file di dati · %3$d script CLEO",
+            "Nessun mod nella cartella modloader (una sottocartella per mod)",
+            "I mod si caricano all'avvio del gioco: riavvialo dopo averne aggiunto o tolto uno",
         },
         { // espanol
             "Editar controles · %s", "Arrastra un control para moverlo · tócalo para ajustarlo", "+ Añadir botón",
@@ -100,6 +135,13 @@ final class Textos {
             "La última partida acabó con un error. Puedes abrir un issue de GitHub ya rellenado con tu dispositivo y el final del registro (lo revisas antes de enviarlo), o compartir el registro.",
             "Informar en GitHub", "Compartir registro", "Ahora no",
             "Cámara: táctil", "Cámara: stick", "Apuntar: fijar", "Apuntar: libre",
+            "Mods", "CLEO · %s", "En marcha", "En marcha (%d copias)", "Terminó sin errores",
+            "Parado: usa la orden %s, que reSA aún no tiene", "Plugin de Windows (.asi/.dll): no funciona en Android",
+            "No se pudo leer el archivo", "Aún sin arrancar: arranca al cargar una partida", "lo arranca otro script",
+            "No hay mods en la carpeta cleo", "Cerrar", "%1$d en marcha · %2$d parados · %3$d no compatibles",
+            "ModLoader · %s", "%1$d modelos/texturas · %2$d archivos de datos · %3$d scripts CLEO",
+            "No hay mods en la carpeta modloader (una subcarpeta por mod)",
+            "Los mods se cargan al abrir el juego: reinícialo después de añadir o quitar uno",
         },
     };
 
