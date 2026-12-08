@@ -13,7 +13,8 @@ final class Textos {
         NADA_ELEGIDO = 22, CREAR = 23, CANCELAR = 24, TODOS = 25, MODO_MANTENER = 26, MODO_ALTERNAR = 27,
         AYUDA_NUEVO = 28, AYUDA_IMPORTAR = 29, NADA_IMPORTADO = 30, SIN_SELECTOR = 31, IMPORTADOS = 32,
         NO_SE_PUDO = 33, BOTON_EXTRA = 34, RESOLUCION = 35, LIMITE = 36, AL_REINICIAR = 37,
-        ENVIAR_LOGS = 38, FALLO_TITULO = 39, FALLO_TEXTO = 40, ENVIAR_GITHUB = 41, COMPARTIR = 42, AHORA_NO = 43;
+        ENVIAR_LOGS = 38, FALLO_TITULO = 39, FALLO_TEXTO = 40, ENVIAR_GITHUB = 41, COMPARTIR = 42, AHORA_NO = 43,
+        CAMARA_TACTIL = 44, CAMARA_STICK = 45, APUNTADO_FIJO = 46, APUNTADO_LIBRE = 47;
 
     private static final String[][] TEXTOS = {
         { // ingles
@@ -30,6 +31,7 @@ final class Textos {
             "Send logs", "reSA closed unexpectedly",
             "The last game ended with an error. You can open a GitHub issue already filled in with your device and the end of the log (you review it before sending), or share the log.",
             "Report on GitHub", "Share log", "Not now",
+            "Camera: touch", "Camera: stick", "Aim: lock-on", "Aim: free",
         },
         { // frances
             "Modifier les commandes · %s", "Glissez une commande pour la déplacer · touchez-la pour la régler",
@@ -46,6 +48,7 @@ final class Textos {
             "Envoyer les journaux", "reSA s'est fermé de façon inattendue",
             "La dernière partie s'est terminée par une erreur. Vous pouvez ouvrir un ticket GitHub déjà rempli avec votre appareil et la fin du journal (vous le relisez avant l'envoi), ou partager le journal.",
             "Signaler sur GitHub", "Partager le journal", "Plus tard",
+            "Caméra : tactile", "Caméra : stick", "Visée : verrouillage", "Visée : libre",
         },
         { // aleman
             "Steuerung bearbeiten · %s", "Element ziehen zum Verschieben · antippen zum Einstellen",
@@ -62,6 +65,7 @@ final class Textos {
             "Logs senden", "reSA wurde unerwartet beendet",
             "Das letzte Spiel endete mit einem Fehler. Du kannst ein bereits ausgefülltes GitHub-Issue mit deinem Gerät und dem Ende des Logs öffnen (du prüfst es vor dem Senden) oder das Log teilen.",
             "Auf GitHub melden", "Log teilen", "Nicht jetzt",
+            "Kamera: Touch", "Kamera: Stick", "Zielen: Aufschalten", "Zielen: frei",
         },
         { // italiano
             "Modifica comandi · %s", "Trascina un comando per spostarlo · toccalo per regolarlo",
@@ -78,6 +82,7 @@ final class Textos {
             "Invia log", "reSA si è chiuso in modo imprevisto",
             "L'ultima partita è terminata con un errore. Puoi aprire una issue su GitHub già compilata con il tuo dispositivo e la fine del log (la rivedi prima di inviarla), o condividere il log.",
             "Segnala su GitHub", "Condividi log", "Non ora",
+            "Camera: touch", "Camera: stick", "Mira: aggancio", "Mira: libera",
         },
         { // espanol
             "Editar controles · %s", "Arrastra un control para moverlo · tócalo para ajustarlo", "+ Añadir botón",
@@ -94,6 +99,7 @@ final class Textos {
             "Enviar logs", "reSA se cerró de forma inesperada",
             "La última partida acabó con un error. Puedes abrir un issue de GitHub ya rellenado con tu dispositivo y el final del registro (lo revisas antes de enviarlo), o compartir el registro.",
             "Informar en GitHub", "Compartir registro", "Ahora no",
+            "Cámara: táctil", "Cámara: stick", "Apuntar: fijar", "Apuntar: libre",
         },
     };
 

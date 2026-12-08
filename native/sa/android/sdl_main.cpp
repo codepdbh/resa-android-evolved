@@ -153,6 +153,21 @@ extern "C" const char* resa_carpeta_datos() {
 }
 
 extern "C" void resa_mando_tactil_crear();
+void PortHangWaitForUser(bool waiting);
+
+// En segundo plano SDL deja el hilo del juego parado en SDL_PollEvent hasta volver: no es un cuelgue, y el watchdog
+// de sa_modern no debe contarlo (escribia un hang-*.txt cada vez que se cambiaba de app mas de 10 s)
+static int VigiaSegundoPlano(void*, SDL_Event* evento) {
+    static volatile int fuera = 0;
+    if (evento->type == SDL_APP_WILLENTERBACKGROUND) {
+        if (__atomic_exchange_n(&fuera, 1, __ATOMIC_ACQ_REL) == 0)
+            PortHangWaitForUser(true);
+    } else if (evento->type == SDL_APP_DIDENTERFOREGROUND) {
+        if (__atomic_exchange_n(&fuera, 0, __ATOMIC_ACQ_REL) == 1)
+            PortHangWaitForUser(false);
+    }
+    return 1;
+}
 
 extern "C" __attribute__((visibility("default"))) int SDL_main(int argc, char** argv) {
     RedirigirSalida();
@@ -167,6 +182,7 @@ extern "C" __attribute__((visibility("default"))) int SDL_main(int argc, char** 
     // Los toques que no son botones llegan al juego como raton (el menu de PC), no como dedos
     SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "1");
     resa_mando_tactil_crear();
+    SDL_AddEventWatch(VigiaSegundoPlano, nullptr);
     __android_log_print(ANDROID_LOG_INFO, "reSA", "reSA Android Evolved (sa_modern): %d argumentos", argc);
     return gtasa_main(argc, argv);
 }

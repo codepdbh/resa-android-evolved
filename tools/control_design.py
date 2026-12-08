@@ -396,13 +396,18 @@ def play(label, *groups, camera=True):
 
 LAYOUTS = {
     'on_foot': play('A pie', [stick(widget='dynamic_stick'), left('map', 58, 205)],
-                    keys(('jump', 'sprint', 'crouch'), ('enter_vehicle:near_vehicle', 'interact:interaction', 'climb:obstacle'),
+                    keys(('melee', 'sprint', 'jump'), ('aim', 'weapon_next', 'crouch'),
+                         ('enter_vehicle:near_vehicle', 'interact:interaction', 'climb:obstacle'),
                          ('recruit:team', 'follow:team', 'stay:team'),
                          ('dismiss:team', 'positive_response:dialogue', 'negative_response:dialogue'))),
-    'combat': play('Combate', [stick()], keys(('fire:ranged', 'aim:ranged', 'jump'),
-                   ('melee:unarmed', 'block:unarmed', 'crouch'), ('weapon_next', 'weapon_previous', 'reload:reloadable'),
-                   ('target_next:lock_on', 'target_previous:lock_on', 'target_lock:lock_on'),
-                   ('photo:camera_tool', 'throw:throwable', 'attack_alt:alternate'))),
+    # el ataque de la esquina segun el arma (solo uno se ve: la capacidad de su clase de arma)
+    'combat': play('Combate', [stick(),
+                               right('melee', 70, 466, capability='melee_weapon'),
+                               right('throw', 70, 466, capability='throwable'),
+                               right('photo', 70, 466, capability='camera_tool')],
+                   keys(('fire:ranged', 'aim', 'jump'), ('sprint', 'weapon_next', 'crouch'),
+                        ('enter_vehicle:near_vehicle', 'weapon_previous:switch_back', 'reload:reloadable'),
+                        ('target_next:lock_on', 'target_previous:lock_on', 'attack_alt:alternate'))),
     'car': play('Automóvil', [stick('steering_wheel')], keys(('accelerate', 'brake', 'handbrake'),
                 ('exit_vehicle', 'horn', 'reverse:reverse'), ('nitro:boost', 'driveby:passenger_action', 'submission:activity'),
                 ('radio_next:radio', 'radio_previous:radio', 'hydraulics:suspension'),

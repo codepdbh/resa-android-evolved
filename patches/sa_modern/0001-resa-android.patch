@@ -82,7 +82,7 @@ index 0791b9d..4d40008 100644
  #else
      cookie_io_functions_t functions = {TextRead, NULL, TextSeek, TextClose};
 diff --git a/port/linux/platform/window_sdl2.cpp b/port/linux/platform/window_sdl2.cpp
-index e7d288f..4eb98da 100644
+index e7d288f..b83293a 100644
 --- a/port/linux/platform/window_sdl2.cpp
 +++ b/port/linux/platform/window_sdl2.cpp
 @@ -414,6 +414,11 @@ const char *NotAGameController(int index)
@@ -118,6 +118,29 @@ index e7d288f..4eb98da 100644
      if (getenv("GTASA_PORT_TRACE")) {
          fprintf(stderr, "SDL2: desktop %dx%d, %d display modes; the game's:", desktop.w, desktop.h, total);
          for (int i = 0; i < count; i++)
+@@ -1166,9 +1182,22 @@ void PortWindowHoldMouse(bool hold)
+     UpdateRelativeMouse();
+ }
+ 
++#ifdef __ANDROID__
++extern "C" void resa_camara_tomar(int *dx, int *dy);  // reSA: la camara tactil (native/sa/android/mando_tactil.cpp)
++#endif
++
+ void PortWindowGetMouseState(PortMouseState *state)
+ {
+     Uint32 buttons = SDL_GetRelativeMouseState(&state->dx, &state->dy);
++#ifdef __ANDROID__
++    // el dedo de la camara se mueve como un raton: la camara gira 1:1 (CCamera::m_bUseMouse3rdPerson)
++    {
++        int tactilX = 0, tactilY = 0;
++        resa_camara_tomar(&tactilX, &tactilY);
++        state->dx += tactilX;
++        state->dy += tactilY;
++    }
++#endif
+     state->wheel = wheelSinceRead;
+     wheelSinceRead = 0;
+     memset(state->buttons, 0, sizeof(state->buttons));
 diff --git a/src/Game/Control/script.cpp b/src/Game/Control/script.cpp
 index 645937e..c8ccaa2 100644
 --- a/src/Game/Control/script.cpp

@@ -6,10 +6,36 @@
 #include <android/log.h>
 #include <jni.h>
 
+#include <atomic>
+
 extern "C" int resa_contexto_juego();
 
 namespace {
 SDL_Joystick* mando = NULL;
+// la camara tactil: lo que se deslizo el dedo (en unidades de raton) desde que el juego leyo el raton
+std::atomic<int> camaraX(0), camaraY(0);
+std::atomic<int> camaraRaton(1);
+}
+
+// window_sdl2.cpp (PortWindowGetMouseState), cada vez que el juego lee el raton
+extern "C" void resa_camara_tomar(int* dx, int* dy)
+{
+    *dx = camaraX.exchange(0);
+    *dy = camaraY.exchange(0);
+}
+
+// estado_juego.cpp (cada fotograma): camara como raton (giro 1:1, apuntado libre) o como stick derecho (fijar objetivo)
+extern "C" int resa_camara_raton()
+{
+    return camaraRaton.load();
+}
+
+extern "C" JNIEXPORT void JNICALL Java_org_resa_evolved_MandoTactil_nativeCamara(JNIEnv*, jclass, jint dx, jint dy,
+                                                                                jboolean raton)
+{
+    camaraX += dx;
+    camaraY += dy;
+    camaraRaton = raton ? 1 : 0;
 }
 
 // Desde SDL_main, antes del juego: el mando existe ya cuando el juego enumera los suyos, asi es el primero
@@ -72,6 +98,12 @@ extern "C" JNIEXPORT jint JNICALL Java_org_resa_evolved_MandoTactil_nativeIdioma
 }
 
 extern "C" float resa_fps();
+extern "C" int resa_clase_arma();
+
+extern "C" JNIEXPORT jint JNICALL Java_org_resa_evolved_MandoTactil_nativeArma(JNIEnv*, jclass)
+{
+    return mando ? resa_clase_arma() : 0;
+}
 extern "C" void resa_cleo_tecla(int vk, int abajo);
 
 // las teclas de PC de los botones extra del jugador, para los CLEO (0AB0)

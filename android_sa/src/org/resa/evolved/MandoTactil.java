@@ -47,6 +47,22 @@ final class MandoTactil extends View {
     static native void nativeEstado(float[] ejes, int botones);
     static native int nativeContexto();
     static native int nativeIdioma();
+    static native int nativeArma();  // estado_juego.cpp: CLASE_*
+    // la camara tactil: unidades de raton deslizadas; raton: giro 1:1 (si no, el stick derecho, para fijar objetivos)
+    static native void nativeCamara(int dx, int dy, boolean raton);
+
+    /** Acciones que se quedan pulsadas con un toque y se sueltan con otro (apuntar, como en los GTA de movil). */
+    private static boolean alternable(String accion) {
+        return "aim".equals(accion) || "target_lock".equals(accion);
+    }
+
+    /** Botones desde los que, arrastrando el dedo, tambien se mueve la camara (disparar y apuntar con un pulgar). */
+    private static boolean conCamara(String accion) {
+        switch (accion) {
+            case "fire": case "melee": case "aim": case "target_lock": case "throw": case "photo": return true;
+            default: return false;
+        }
+    }
     static native float nativeFps();
     static native void nativeTecla(int vk, boolean abajo);  // las teclas de PC que leen los CLEO (0AB0)
 
@@ -96,14 +112,26 @@ final class MandoTactil extends View {
     }
 
     /** Los controles con capacidad que se ven en cada disposicion (el resto dependen de cosas que aun no se leen). */
-    private static Set<String> capacidades(String disposicion) {
+    private static Set<String> capacidades(String disposicion, int claseArma) {
         switch (disposicion) {
             case "on_foot": return conjunto("near_vehicle", "interaction");
-            case "combat": return conjunto("ranged", "lock_on");
+            // el ataque de la esquina segun el arma: disparar, golpear (bate, cuchillo...), lanzar o la camara
+            case "combat":
+                return conjunto("near_vehicle", claseArma == CLASE_CUERPO_A_CUERPO ? "melee_weapon"
+                    : claseArma == CLASE_LANZAR ? "throwable" : claseArma == CLASE_CAMARA ? "camera_tool" : "ranged");
             case "car": case "motorcycle": return conjunto("radio");
             case "cutscenes": return conjunto("skippable");
             default: return conjunto();
         }
+    }
+
+    private static final int CLASE_SIN_ARMA = 0, CLASE_CUERPO_A_CUERPO = 1, CLASE_FUEGO = 2, CLASE_LANZAR = 3,
+        CLASE_CAMARA = 4;
+
+    /** "combat#2" (la disposicion con la clase de arma, para la cache) es la disposicion "combat". */
+    private static String base(String clave) {
+        int i = clave.indexOf('#');
+        return i < 0 ? clave : clave.substring(0, i);
     }
 
     private static Set<String> conjunto(String... valores) { return new HashSet<>(Arrays.asList(valores)); }
@@ -195,6 +223,9 @@ final class MandoTactil extends View {
     // los botones extra y los fps
     private final List<Extra> extras = new ArrayList<>();
     private boolean mostrarFps;
+    // la camara: tactil (como raton) o como stick; apuntar fijando objetivo (stick) o libre (mira, raton)
+    private boolean camaraTactil, apuntadoFijo;
+    private float restoX, restoY;
     private float fps;
     private long ultimoFps;
     private final Paint fondo = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -210,6 +241,8 @@ final class MandoTactil extends View {
         sensibilidad = ajustes.getFloat("sensibilidad", 1f);
         vibrar = ajustes.getBoolean("vibrar", true);
         mostrarFps = ajustes.getBoolean("fps", false);
+        camaraTactil = ajustes.getBoolean("camara_tactil", true);
+        apuntadoFijo = ajustes.getBoolean("apuntado_fijo", true);
         cargarExtras();
         texto.setColor(Color.WHITE);
         texto.setTextAlign(Paint.Align.CENTER);
@@ -276,12 +309,14 @@ final class MandoTactil extends View {
 
     // ---- disposiciones ----
 
-    private List<Control> cargar(String nombre) throws Exception {
-        List<Control> lista = cache.get(nombre);
+    private List<Control> cargar(String clave) throws Exception {
+        List<Control> lista = cache.get(clave);
         if (lista != null) return lista;
         lista = new ArrayList<>();
+        String nombre = base(clave);
+        int clase = clave.length() > nombre.length() ? Integer.parseInt(clave.substring(nombre.length() + 1)) : 0;
         JSONObject doc = json("controls/layouts/" + nombre + ".json");
-        Set<String> visibles = capacidades(nombre);
+        Set<String> visibles = capacidades(nombre, clase);
         JSONArray entradas = doc.getJSONArray("controls");
         for (int i = 0; i < entradas.length(); i++) {
             JSONObject e = entradas.getJSONObject(i);
@@ -320,7 +355,7 @@ final class MandoTactil extends View {
             leerAjuste(nombre, c);
             lista.add(c);
         }
-        cache.put(nombre, lista);
+        cache.put(clave, lista);
         return lista;
     }
 
@@ -342,12 +377,16 @@ final class MandoTactil extends View {
         SharedPreferences.Editor e = ajustes.edit();
         e.putFloat("opacidad", opacidad).putFloat("tamano", tamano).putFloat("sensibilidad", sensibilidad)
             .putBoolean("vibrar", vibrar);
-        for (Map.Entry<String, List<Control>> d : cache.entrySet()) {
-            for (Control c : d.getValue()) {
-                String clave = d.getKey() + "." + c.accion;
+        // la disposicion editada (las otras se guardaron al salir de su editor)
+        if (disposicion != null && cache.containsKey(disposicion)) {
+            String nombre = base(disposicion);
+            for (Control c : cache.get(disposicion)) {
+                String clave = nombre + "." + c.accion;
                 if (c.ajusteX == 0 && c.ajusteY == 0 && c.ajusteEscala == 1) e.remove(clave);
                 else e.putString(clave, String.format(Locale.ROOT, "%.1f,%.1f,%.3f", c.ajusteX, c.ajusteY, c.ajusteEscala));
             }
+            // sus variantes por arma (combat#1, combat#2...) se leen de nuevo con lo guardado
+            cache.keySet().removeIf(k -> !k.equals(disposicion) && base(k).equals(nombre));
         }
         e.apply();
     }
@@ -376,7 +415,7 @@ final class MandoTactil extends View {
             controles = new ArrayList<>();
             if (nombre != null) {
                 controles.addAll(cargar(nombre));
-                if (!"cutscenes".equals(nombre)) controles.addAll(controlesExtra(nombre));
+                if (!"cutscenes".equals(nombre)) controles.addAll(controlesExtra(base(nombre)));
             }
         } catch (Exception e) {
             Log.e("reSA", "mando tactil: disposicion " + nombre, e);
@@ -517,6 +556,7 @@ final class MandoTactil extends View {
             if (c.tipo == CAMARA) { punteroCamara = id; camaraX = x; camaraY = y; }
             if (c.tipo == BOTON) {
                 vibrar();
+                if (alternable(c.accion)) c.extraActivo = !c.extraActivo;
                 if (c.boton == TECLA_ESC) tecla(111 /* KeyEvent.KEYCODE_ESCAPE */);
                 if (c.extra != null && c.extra.alternar) c.extraActivo = !c.extraActivo;
             }
@@ -550,6 +590,11 @@ final class MandoTactil extends View {
         }
         for (Control c : controles) {
             if (c.puntero != id) continue;
+            // disparar o apuntar y, sin levantar el dedo, mover la camara
+            if (c.tipo == BOTON && conCamara(c.accion)) {
+                camaraDX += x - c.dedoX;
+                camaraDY += y - c.dedoY;
+            }
             c.dedoX = x;
             c.dedoY = y;
             // el stick flotante sigue al dedo si se pasa de su borde, como en los GTA de movil
@@ -803,7 +848,7 @@ final class MandoTactil extends View {
         plegarExtras();
         Extra e = new Extra();
         e.id = "extra" + System.currentTimeMillis();
-        e.disposicion = disposicion;
+        e.disposicion = base(disposicion);
         e.teclas = new int[teclasElegidas.size()];
         for (int k = 0; k < e.teclas.length; k++) e.teclas[k] = teclasElegidas.get(k);
         for (int b : botonesElegidos) e.mascara |= BOTONES_MANDO[b][1] == ES_L2 ? BIT_L2
@@ -895,16 +940,20 @@ final class MandoTactil extends View {
         }
         if (ahora - ultimoContexto > 150) {
             ultimoContexto = ahora;
-            int contexto = 0;
+            int contexto = 0, clase = 0;
             try {
                 contexto = nativeContexto();
+                clase = nativeArma();
                 int idioma = nativeIdioma();
                 if (idioma >= 0 && idioma != Textos.idioma) { Textos.idioma = idioma; invalidate(); }
             } catch (UnsatisfiedLinkError e) { /* libmain.so aun no */ }
-            cambiar(contexto > 0 && contexto < DISPOSICIONES.length ? DISPOSICIONES[contexto] : null);
+            String nombre = contexto > 0 && contexto < DISPOSICIONES.length ? DISPOSICIONES[contexto] : null;
+            // con arma, la disposicion depende de su clase (el boton de ataque)
+            cambiar("combat".equals(nombre) ? nombre + "#" + clase : nombre);
         }
         Arrays.fill(ejes, 0);
-        int botones = 0;
+        int botones = 0, dx = 0, dy = 0;
+        boolean apuntando = false, raton = camaraTactil;
         if (!editando) {
             for (Control c : controles) {
                 if (c.tipo == STICK || c.tipo == STICK_DINAMICO) {
@@ -926,7 +975,9 @@ final class MandoTactil extends View {
                     continue;
                 }
                 // "release": solo al levantar el dedo; el resto mientras esta abajo, y una pulsacion corta minima
-                boolean pulsado = c.soltar ? c.puntero < 0 && c.hastaMs > ahora : c.puntero >= 0 || c.hastaMs > ahora;
+                boolean pulsado = alternable(c.accion) ? c.extraActivo
+                    : c.soltar ? c.puntero < 0 && c.hastaMs > ahora : c.puntero >= 0 || c.hastaMs > ahora;
+                if (pulsado && alternable(c.accion)) apuntando = true;
                 if (!pulsado) continue;
                 switch (c.boton) {
                     case TECLA_ESC: break;  // ya se mando como tecla al pulsar
@@ -937,13 +988,28 @@ final class MandoTactil extends View {
                     default: botones |= 1 << c.boton;
                 }
             }
-            // camara: lo que se deslizo el dedo desde el fotograma anterior, como un stick derecho
-            float k = 0.09f * sensibilidad / Math.max(1, escala);
-            ejes[EJE_RX] = limitar(camaraDX * k, -1, 1);
-            ejes[EJE_RY] = limitar(camaraDY * k, -1, 1);
+            // apuntando con "fijar objetivo", el deslizamiento es el stick derecho (cambia de objetivo); si no, la camara
+            // gira como con un raton: lo deslizado, sin aceleracion ni saltos entre fotogramas
+            raton = camaraTactil && !(apuntando && apuntadoFijo);
+            if (raton) {
+                float u = 2.4f * sensibilidad / Math.max(1, escala);
+                restoX += camaraDX * u;
+                restoY += camaraDY * u;
+                dx = (int) restoX;
+                dy = (int) restoY;
+                restoX -= dx;
+                restoY -= dy;
+            } else {
+                float k = 0.09f * sensibilidad / Math.max(1, escala);
+                ejes[EJE_RX] = limitar(camaraDX * k, -1, 1);
+                ejes[EJE_RY] = limitar(camaraDY * k, -1, 1);
+            }
         }
         camaraDX = camaraDY = 0;
-        try { nativeEstado(ejes, botones); } catch (UnsatisfiedLinkError e) { /* libmain.so aun no */ }
+        try {
+            nativeEstado(ejes, botones);
+            nativeCamara(dx, dy, raton);
+        } catch (UnsatisfiedLinkError e) { /* libmain.so aun no */ }
         postOnAnimation(this::fotograma);
     }
 
@@ -965,7 +1031,7 @@ final class MandoTactil extends View {
         long ahora = System.currentTimeMillis();
         if (editando) lienzo.drawColor(0x99000000);
         for (Control c : controles) {
-            boolean activo = c.puntero >= 0 || c.hastaMs > ahora;
+            boolean activo = c.puntero >= 0 || c.hastaMs > ahora || (c.extra == null && c.extraActivo);
             if (c.tipo == CAMARA) {
                 // zona invisible; en el editor se ve su marco
                 if (!editando) continue;
@@ -1226,7 +1292,7 @@ final class MandoTactil extends View {
         texto.setTextAlign(Paint.Align.LEFT);
         texto.setTextSize(15 * e);
         texto.setFakeBoldText(true);
-        lienzo.drawText(String.format(Textos.t(Textos.TITULO), disposicion.replace('_', ' ')), 16 * e, 25 * e, texto);
+        lienzo.drawText(String.format(Textos.t(Textos.TITULO), base(disposicion).replace('_', ' ')), 16 * e, 25 * e, texto);
         texto.setFakeBoldText(false);
         texto.setTextSize(12 * e);
         texto.setColor(GRIS);
@@ -1271,6 +1337,10 @@ final class MandoTactil extends View {
                 vibrar, () -> vibrar = !vibrar));
             botones.add(new Pildora(Textos.t(Textos.FPS) + ": " + Textos.t(mostrarFps ? Textos.SI : Textos.NO),
                 mostrarFps, () -> { mostrarFps = !mostrarFps; fps = 0; }));
+            botones.add(new Pildora(Textos.t(camaraTactil ? Textos.CAMARA_TACTIL : Textos.CAMARA_STICK), camaraTactil,
+                () -> { camaraTactil = !camaraTactil; ajustes.edit().putBoolean("camara_tactil", camaraTactil).apply(); }));
+            botones.add(new Pildora(Textos.t(apuntadoFijo ? Textos.APUNTADO_FIJO : Textos.APUNTADO_LIBRE), apuntadoFijo,
+                () -> { apuntadoFijo = !apuntadoFijo; ajustes.edit().putBoolean("apuntado_fijo", apuntadoFijo).apply(); }));
             int resolucion = ajustes.getInt("resolucion", 100), limite = ajustes.getInt("limite", 30);
             botones.add(new Pildora(String.format(Textos.t(Textos.RESOLUCION), resolucion), false, () -> {
                 int[] pasos = {100, 85, 75, 67, 50};
@@ -1299,7 +1369,7 @@ final class MandoTactil extends View {
                 botones.add(new Pildora(Textos.t(c.extra.disposicion == null ? Textos.EN_TODAS : Textos.SOLO_AQUI),
                     c.extra.disposicion == null, () -> {
                         plegarExtras();
-                        c.extra.disposicion = c.extra.disposicion == null ? disposicion : null;
+                        c.extra.disposicion = c.extra.disposicion == null ? base(disposicion) : null;
                         guardarExtras();
                     }));
                 botones.add(new Pildora(Textos.t(Textos.ELIMINAR), false, () -> borrarExtra(c.extra)));

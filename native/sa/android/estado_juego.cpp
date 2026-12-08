@@ -8,6 +8,7 @@
 #include "FrontEnd/Frontend.h"
 #include "Animation/CutsceneMgr.h"
 #include "Weapons/WeaponInfo.h"
+#include "Core/Camera.h"
 
 // Los valores que lee MandoTactil.java (CONTEXTO_*)
 enum {
@@ -54,6 +55,39 @@ extern "C" int resa_idioma_juego()
     return FrontEndMenuManager.m_PrefsLanguage;
 }
 
+// La clase del arma que lleva CJ, para el boton de ataque del mando tactil (MandoTactil.java, CLASE_*): sin arma o
+// cuerpo a cuerpo (golpear), de fuego (disparar), arrojadiza (lanzar), la camara (foto)
+enum {
+    CLASE_SIN_ARMA = 0,
+    CLASE_CUERPO_A_CUERPO,
+    CLASE_FUEGO,
+    CLASE_LANZAR,
+    CLASE_CAMARA,
+};
+
+extern "C" int resa_clase_arma()
+{
+    CPlayerPed *ped = FindPlayerPed();
+    if (!ped)
+        return CLASE_SIN_ARMA;
+    eWeaponType tipo = ped->GetWeapon()->m_eWeaponType;
+    switch (tipo) {
+    case WEAPONTYPE_UNARMED:
+        return CLASE_SIN_ARMA;
+    case WEAPONTYPE_GRENADE:
+    case WEAPONTYPE_TEARGAS:
+    case WEAPONTYPE_MOLOTOV:
+    case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+        return CLASE_LANZAR;
+    case WEAPONTYPE_CAMERA:
+        return CLASE_CAMARA;
+    default:
+        break;
+    }
+    CWeaponInfo *info = CWeaponInfo::GetWeaponInfo(tipo, 1);
+    return info && info->m_eFireType == FIRETYPE_MELEE ? CLASE_CUERPO_A_CUERPO : CLASE_FUEGO;
+}
+
 // ---- los fotogramas por segundo: el bucle del juego (osw_linux.cpp, GS_PLAYING_GAME) llama una vez por fotograma ----
 
 #include <android/log.h>
@@ -62,8 +96,12 @@ extern "C" int resa_idioma_juego()
 
 static volatile float gFps;
 
+extern "C" int resa_camara_raton();
+
 extern "C" void resa_fotograma()
 {
+    // la camara tactil como raton (MandoTactil.java la cambia a stick mientras se fija un objetivo)
+    CCamera::m_bUseMouse3rdPerson = resa_camara_raton() != 0;
     static long long inicio, ultimoLog;
     static int cuenta;
     struct timespec t;
