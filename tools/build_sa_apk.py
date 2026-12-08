@@ -99,7 +99,11 @@ def main():
 
     dex = compilar_dex(work, bt, target, jdk)
     crudo, alineado = work / 'raw.apk', work / 'aligned.apk'
-    ba.run(bt / 'aapt2.exe', 'link', '-I', target, '--manifest', JAVA / 'AndroidManifest.xml', '--debug-mode', '-o', crudo)
+    # los recursos: el icono (android_sa/res)
+    recursos = work / 'res.zip'
+    ba.run(bt / 'aapt2.exe', 'compile', '--dir', JAVA / 'res', '-o', recursos)
+    ba.run(bt / 'aapt2.exe', 'link', '-I', target, '--manifest', JAVA / 'AndroidManifest.xml', '--debug-mode',
+           '-o', crudo, recursos)
     with zipfile.ZipFile(crudo, 'a') as z:
         for nombre, datos in dex:
             ba.append_blob(z, nombre, datos, zipfile.ZIP_DEFLATED)

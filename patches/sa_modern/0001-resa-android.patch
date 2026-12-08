@@ -1,8 +1,19 @@
 diff --git a/port/linux/platform/osw_linux.cpp b/port/linux/platform/osw_linux.cpp
-index 56e8818..1c6ce43 100644
+index 56e8818..aeeb186 100644
 --- a/port/linux/platform/osw_linux.cpp
 +++ b/port/linux/platform/osw_linux.cpp
-@@ -616,8 +616,14 @@ void ListDialogModes(PortSelectionDialog *dialog)
+@@ -234,6 +234,10 @@ static int32 FrameLimitInUse()
+ // osw.cpp's WaitForFrameLimit (#4932, GTA_FIXES), on CLOCK_MONOTONIC: each frame starts 1000 / limit ms after the one
+ // before, sleeping to the last millisecond or two and spinning through those; a frame late by more than a frame
+ // starts the count again; uncapped, no wait
++#ifdef __ANDROID__
++extern "C" void resa_fotograma();
++#endif
++
+ static void WaitForFrameLimit()
+ {
+     static unsigned long long next;
+@@ -616,12 +620,35 @@ void ListDialogModes(PortSelectionDialog *dialog)
          snprintf(dialog->modes[i].label, sizeof(dialog->modes[i].label), "%d x %d x %d%s", modes[i].width,
                   modes[i].height, modes[i].depth, kind);
          dialog->modes[i].enabled = true;
@@ -17,6 +28,37 @@ index 56e8818..1c6ce43 100644
      }
      const int saved = SavedVideoMode(modes, dialog->numModes);
      if (saved >= 0)
+         dialog->mode = saved;
++#ifdef __ANDROID__
++    // reSA: la resolucion de render que eligio el jugador en el mando tactil ($RESA_RESOLUCION, % de la pantalla):
++    // el modo de ese ancho (window_sdl2.cpp los ofrece al 85, 75, 67 y 50 %), por encima del guardado
++    if (const char *porcentaje = getenv("RESA_RESOLUCION")) {
++        int mayor = 0;
++        for (int i = 1; i < dialog->numModes; i++)
++            if (modes[i].width * modes[i].height > modes[mayor].width * modes[mayor].height)
++                mayor = i;
++        int objetivo = modes[mayor].width * atoi(porcentaje) / 100, mejor = mayor;
++        for (int i = 0; i < dialog->numModes; i++)
++            if (modes[i].height * modes[mayor].width == modes[i].width * modes[mayor].height ||
++                abs(modes[i].height * modes[mayor].width - modes[i].width * modes[mayor].height) < modes[mayor].width * 4)
++                if (abs(modes[i].width - objetivo) < abs(modes[mejor].width - objetivo))
++                    mejor = i;
++        dialog->mode = mejor;
++    }
++#endif
+ }
+ 
+ }  // namespace
+@@ -2101,6 +2128,9 @@ int main(int argc, char **argv)
+             case GS_PLAYING_GAME: {
+                 if (bRWInitialised) {  // the frame limit (#4932)
+                     WaitForFrameLimit();
++#ifdef __ANDROID__
++                    resa_fotograma();  // reSA: los fps (native/sa/android/estado_juego.cpp)
++#endif
+                     RsEventHandler(rsIDLE, (void *)TRUE);
+                 }
+                 if (rateTrace)
 diff --git a/port/linux/platform/win32.cpp b/port/linux/platform/win32.cpp
 index 0791b9d..4d40008 100644
 --- a/port/linux/platform/win32.cpp
@@ -40,7 +82,7 @@ index 0791b9d..4d40008 100644
  #else
      cookie_io_functions_t functions = {TextRead, NULL, TextSeek, TextClose};
 diff --git a/port/linux/platform/window_sdl2.cpp b/port/linux/platform/window_sdl2.cpp
-index e7d288f..60428df 100644
+index e7d288f..4eb98da 100644
 --- a/port/linux/platform/window_sdl2.cpp
 +++ b/port/linux/platform/window_sdl2.cpp
 @@ -414,6 +414,11 @@ const char *NotAGameController(int index)
@@ -55,6 +97,27 @@ index e7d288f..60428df 100644
      if (SDL_IsGameController(index))
          return NULL;
      if (SDL_JoystickGetDeviceType(index) != SDL_JOYSTICK_TYPE_UNKNOWN)
+@@ -574,9 +579,20 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
+         if (SDL_GetDisplayMode(display, i, &mode) == 0)
+             AddMode(modes, count, maxModes, mode.w, mode.h, mode.refresh_rate);
+     }
++#ifdef __ANDROID__
++    // reSA: la pantalla del movil a menos resolucion, con su proporcion (sin bandas): el juego dibuja al tamano del modo
++    // y el swap lo escala a la pantalla (rwmbr_gl.cpp); menos pixeles, mas fps
++    {
++        static const int porcentajes[] = {85, 75, 67, 50};
++        for (unsigned i = 0; i < sizeof(porcentajes) / sizeof(porcentajes[0]); i++)
++            AddMode(modes, count, maxModes, desktop.w * porcentajes[i] / 100 & ~1, desktop.h * porcentajes[i] / 100 & ~1,
++                    desktop.refresh_rate);
++    }
++#else
+     for (unsigned i = 0; i < sizeof(standardSizes) / sizeof(standardSizes[0]); i++)
+         if (standardSizes[i][0] <= desktop.w && standardSizes[i][1] <= desktop.h)
+             AddMode(modes, count, maxModes, standardSizes[i][0], standardSizes[i][1], desktop.refresh_rate);
++#endif
+     if (getenv("GTASA_PORT_TRACE")) {
+         fprintf(stderr, "SDL2: desktop %dx%d, %d display modes; the game's:", desktop.w, desktop.h, total);
+         for (int i = 0; i < count; i++)
 diff --git a/src/Game/Control/script.cpp b/src/Game/Control/script.cpp
 index 645937e..c8ccaa2 100644
 --- a/src/Game/Control/script.cpp

@@ -70,3 +70,17 @@ extern "C" JNIEXPORT jint JNICALL Java_org_resa_evolved_MandoTactil_nativeIdioma
 {
     return mando ? resa_idioma_juego() : -1;
 }
+
+extern "C" float resa_fps();
+extern "C" void resa_cleo_tecla(int vk, int abajo);
+
+// las teclas de PC de los botones extra del jugador, para los CLEO (0AB0)
+extern "C" JNIEXPORT void JNICALL Java_org_resa_evolved_MandoTactil_nativeTecla(JNIEnv*, jclass, jint vk, jboolean abajo)
+{
+    resa_cleo_tecla(vk, abajo ? 1 : 0);
+}
+
+extern "C" JNIEXPORT jfloat JNICALL Java_org_resa_evolved_MandoTactil_nativeFps(JNIEnv*, jclass)
+{
+    return resa_fps();
+}

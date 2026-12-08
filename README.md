@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icono.png" width="180" alt="Icono de reSA Android Evolved"></p>
+
 # reSA — Android Evolved
 
 Adaptación nativa en desarrollo de **Grand Theft Auto: San Andreas** (PC, 2005) a Android ARM64, basada en el trabajo de reconstrucción de la comunidad ([ReSA](https://github.com/pedrokilo/ReSA) y [GTA Reversed](https://github.com/gta-reversed/gta-reversed)). Sigue la línea de [re3 Android Evolved](https://github.com/codepdbh/re3-android-port-evolved) y [reVC Android Evolved](https://github.com/codepdbh/revc-android-port-evolved).
@@ -17,7 +19,8 @@ Adaptación nativa en desarrollo de **Grand Theft Auto: San Andreas** (PC, 2005)
 | APK con el juego | 🚧 Arranca y se juega en un Redmi Note 8: menús, partida nueva, cinemáticas, a pie y en bici |
 | Controles táctiles en el juego | 🚧 Mando virtual por contexto (a pie, combate, coche, moto, bici, barco, aire, tren), editor de posiciones, temas e importación de diseños propios |
 | HUD para móvil | 🚧 Radar arriba a la izquierda, HUD 1,3× y ayudas centradas |
-| Scripts CLEO | 🚧 `.cs` de `<datos>/cleo`: textos, formato, hilos, `cleo_call`, archivos y GXT propios (sin acceso a la memoria del exe de PC) |
+| Scripts CLEO | 🚧 `.cs` de `<datos>/cleo`: textos, formato, hilos, `cleo_call`, archivos y GXT propios, y teclas de PC con los botones extra del editor (sin acceso a la memoria del exe de PC) |
+| Calidad e informes | 🚧 Resolución de render (100–50 %) y límite de 30 o 60 FPS en el editor; tras un fallo, informe en GitHub Issues ya rellenado con el registro |
 
 Es una versión **en pruebas**, todavía no una versión publicada. El detalle de cada hito, con sus límites, está en [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 

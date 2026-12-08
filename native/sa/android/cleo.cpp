@@ -8,7 +8,7 @@
 // Limites, por ser otro motor y de 64 bits:
 //   - no hay memoria del gta_sa.exe de PC: leer y escribir memoria (0A8C, 0A8D), llamar funciones (0AA5-0AA8) y las
 //     bibliotecas (.asi, .dll: 0AA2) no hacen nada; los punteros (0A96-0A98, 0AC6, 0AC7, 0AEA-0AEC) son asas;
-//   - las teclas de PC (0AB0) no estan pulsadas nunca (no hay teclado: el mando tactil);
+//   - las teclas de PC (0AB0) son las de los botones extra que el jugador pone en el editor del mando tactil;
 //   - los scripts CLEO no se guardan en la partida (como en CLEO): vuelven a arrancar al cargar.
 // Una orden que no se conoce termina ese script (no se sabe cuantos parametros saltar), con una linea en el log.
 //
@@ -350,6 +350,29 @@ Int8 Terminar(CRunningScript *s)
 
 }  // namespace
 
+// ---- las teclas de PC de los botones extra (MandoTactil.java, desde el hilo de la interfaz) ----
+
+namespace {
+volatile unsigned char teclas[256];  // cuantas veces esta abajo cada codigo virtual de Windows
+}
+
+extern "C" void resa_cleo_tecla(int vk, int abajo)
+{
+    if (vk <= 0 || vk > 255)
+        return;
+    // Shift, Ctrl y Alt valen tambien como los de la izquierda (VK_LSHIFT...), que algunos mods preguntan
+    int pares[2] = {vk, vk == 0x10 ? 0xA0 : vk == 0x11 ? 0xA2 : vk == 0x12 ? 0xA4 : 0};
+    for (int i = 0; i < 2; i++) {
+        int k = pares[i];
+        if (k == 0)
+            continue;
+        if (abajo)
+            teclas[k]++;
+        else if (teclas[k] > 0)
+            teclas[k]--;
+    }
+}
+
 // ---- lo que llama el juego (los parches de sa_modern) ----
 
 // CTheScripts::Init: una partida nueva o cargada; los scripts de antes ya no estan
@@ -618,10 +641,15 @@ bool ResaCleoComando(CRunningScript *s, Int32 orden, Int8 *r)
         Entero(s);
         GuardarEntero(s, 0);
         return true;
-    case 0x0AB0:  // is_key_pressed vk
-        Entero(s);
-        s->UpdateCompareFlag(false);
+    case 0x0AB0: {  // is_key_pressed vk: los botones extra del mando tactil
+        Int32 vk = Entero(s);
+        bool abajo = vk > 0 && vk < 256 && teclas[vk] > 0;
+        // la generica tambien con las de izquierda o derecha (VK_SHIFT con VK_RSHIFT...)
+        if (!abajo && vk >= 0x10 && vk <= 0x12)
+            abajo = teclas[0xA0 + (vk - 0x10) * 2] > 0 || teclas[0xA1 + (vk - 0x10) * 2] > 0;
+        s->UpdateCompareFlag(abajo);
         return true;
+    }
     case 0x0AB1: {  // cleo_call @label nparams args... (los valores de vuelta se guardan al volver, con 0AB2)
         EstadoScript *e = Estado(s);
         Int32 destino = Entero(s);

@@ -47,6 +47,8 @@ final class MandoTactil extends View {
     static native void nativeEstado(float[] ejes, int botones);
     static native int nativeContexto();
     static native int nativeIdioma();
+    static native float nativeFps();
+    static native void nativeTecla(int vk, boolean abajo);  // las teclas de PC que leen los CLEO (0AB0)
 
     // estado_juego.cpp: CONTEXTO_*
     private static final String[] DISPOSICIONES = {
@@ -61,6 +63,8 @@ final class MandoTactil extends View {
     // acciones que son un gatillo (L2, R2) o empujan el stick izquierdo, no un boton
     private static final int SIN_BOTON = -1, ES_L2 = -2, ES_R2 = -3, STICK_ADELANTE = -4, STICK_ATRAS = -5,
         TECLA_ESC = -6;
+    // los gatillos en la mascara de un boton extra
+    private static final int BIT_L2 = 1 << 20, BIT_R2 = 1 << 21;
 
     /** La accion de los controles de PC con mando (ControllerConfig.cpp, InitDefaultControlConfigJoyPad). */
     private static int boton(String accion) {
@@ -125,6 +129,19 @@ final class MandoTactil extends View {
         int puntero = -1;
         float origenX, origenY, dedoX, dedoY;
         long hastaMs;
+        // un boton extra del jugador (teclas de PC o una combinacion del mando)
+        Extra extra;
+        boolean extraActivo, teclasAbajo;
+    }
+
+    /** Un boton que pone el jugador: pulsa a la vez unas teclas de PC (para los CLEO) y unos botones del mando. */
+    private static final class Extra {
+        String id, disposicion;  // disposicion null: en todas
+        int[] teclas = new int[0];
+        int mascara;             // bits de SDL_GameControllerButton; BIT_L2 y BIT_R2 son los gatillos
+        boolean alternar;
+        float x, y, escala = 1;
+        String etiqueta;
     }
 
     private final Paint pintura = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -160,18 +177,31 @@ final class MandoTactil extends View {
     private Control elegido;
     private int punteroEdicion = -1;
     private float edicionX, edicionY;
-    private static final int[] HERRAMIENTAS = {
-        Textos.TAMANO_MENOS, Textos.TAMANO_MAS, Textos.OPACIDAD_MENOS, Textos.OPACIDAD_MAS, Textos.CAMARA_MENOS,
-        Textos.CAMARA_MAS, Textos.VIBRACION_SI, Textos.DISENO, Textos.IMPORTAR, Textos.RESTABLECER, Textos.LISTO,
-    };
-    private static final int H_VIBRAR = 6, H_DISENO = 7, H_IMPORTAR = 8, H_RESTABLECER = 9, H_LISTO = 10;
-    private static final int POR_FILA = 6;
-    private final RectF[] herramientas = new RectF[HERRAMIENTAS.length];
+    // las zonas tocables del editor, de lo ultimo que se dibujo
+    private interface Deslizador { void valor(float f); }
+    private static final class Zona {
+        final RectF r = new RectF();
+        Runnable toque;
+        Deslizador deslizador;
+    }
+    private final List<Zona> zonas = new ArrayList<>();
+    private Zona zonaArrastre;
+    private int punteroZona = -1;
+    private final RectF tarjeta = new RectF();
+    // el selector de un boton nuevo
+    private boolean eligiendo;
+    private int pestana;  // 0 teclas de PC, 1 mando
+    private final List<Integer> teclasElegidas = new ArrayList<>(), botonesElegidos = new ArrayList<>();
+    // los botones extra y los fps
+    private final List<Extra> extras = new ArrayList<>();
+    private boolean mostrarFps;
+    private float fps;
+    private long ultimoFps;
+    private final Paint fondo = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     MandoTactil(Context contexto) {
         super(contexto);
         ajustes = contexto.getSharedPreferences("mando_tactil", Context.MODE_PRIVATE);
-        for (int i = 0; i < herramientas.length; i++) herramientas[i] = new RectF();
         PersonalizacionControles.preparar();
         tema = ajustes.getString("tema", "gta");
         float opacidadTema = cargarRecursos();
@@ -179,6 +209,8 @@ final class MandoTactil extends View {
         tamano = ajustes.getFloat("tamano", 1f);
         sensibilidad = ajustes.getFloat("sensibilidad", 1f);
         vibrar = ajustes.getBoolean("vibrar", true);
+        mostrarFps = ajustes.getBoolean("fps", false);
+        cargarExtras();
         texto.setColor(Color.WHITE);
         texto.setTextAlign(Paint.Align.CENTER);
         setHapticFeedbackEnabled(true);
@@ -276,7 +308,9 @@ final class MandoTactil extends View {
             float hit = (float) e.getDouble("hit");
             c.anchoHit = (float) e.optDouble("width", hit);
             c.altoHit = (float) e.optDouble("height", hit);
-            String idIcono = accion.getString("icon");
+            // todos los sticks (el volante del coche, la moto, la bici, el barco...) son un joystick, como en los GTA de
+            // movil: base y pomo
+            String idIcono = c.tipo == STICK || c.tipo == STICK_DINAMICO ? "move_stick" : accion.getString("icon");
             // el PNG propio del jugador manda; si no, el boton completo del tema; si no, el icono con la placa
             Bitmap entero = PersonalizacionControles.iconoPropio(idIcono) == null ? completo(idIcono) : null;
             c.completo = entero != null;
@@ -330,15 +364,6 @@ final class MandoTactil extends View {
         }
         float r = 22 * escala;
         botonEditar.set(getWidth() / 2f - r, 14 * escala, getWidth() / 2f + r, 14 * escala + 2 * r);
-        // la barra del editor, arriba en el centro
-        float ancho = 104 * escala, alto = 30 * escala, hueco = 6 * escala;
-        for (int i = 0; i < herramientas.length; i++) {
-            int fila = i / POR_FILA, col = i % POR_FILA;
-            int enFila = Math.min(POR_FILA, herramientas.length - fila * POR_FILA);
-            float x0 = (getWidth() - (ancho + hueco) * enFila + hueco) / 2;
-            float x = x0 + col * (ancho + hueco), y = (66 + fila * 36) * escala;
-            herramientas[i].set(x, y, x + ancho, y + alto);
-        }
         texto.setTextSize(13 * escala);
     }
 
@@ -348,7 +373,11 @@ final class MandoTactil extends View {
         if (nombre == null && editando) salirEditor();
         disposicion = nombre;
         try {
-            controles = nombre == null ? new ArrayList<>() : cargar(nombre);
+            controles = new ArrayList<>();
+            if (nombre != null) {
+                controles.addAll(cargar(nombre));
+                if (!"cutscenes".equals(nombre)) controles.addAll(controlesExtra(nombre));
+            }
         } catch (Exception e) {
             Log.e("reSA", "mando tactil: disposicion " + nombre, e);
             controles = new ArrayList<>();
@@ -414,18 +443,32 @@ final class MandoTactil extends View {
     private float ratonX, ratonY;
     private boolean ratonArrastrando;
 
+    private float clicX, clicY;
+    private final Runnable pulsarClic = () -> {
+        try { org.libsdl.app.SDLActivity.onNativeMouse(BOTON_PRINCIPAL, RATON_PULSAR, clicX, clicY, false); }
+        catch (UnsatisfiedLinkError e) { /* SDL aun no */ }
+    };
+    private final Runnable soltarClic = () -> {
+        try { org.libsdl.app.SDLActivity.onNativeMouse(0, RATON_SOLTAR, clicX, clicY, false); }
+        catch (UnsatisfiedLinkError e) { /* SDL aun no */ }
+    };
+
     private void raton(MotionEvent ev, int accion) {
         float x = ev.getX(), y = ev.getY();
         try {
             switch (accion) {
                 case MotionEvent.ACTION_DOWN:
+                    // un clic anterior aun en curso se termina ya: dos toques rapidos no se pisan
+                    if (removeCallbacks(pulsarClic)) pulsarClic.run();
+                    if (removeCallbacks(soltarClic)) soltarClic.run();
                     ratonX = x;
                     ratonY = y;
                     ratonArrastrando = false;
                     org.libsdl.app.SDLActivity.onNativeMouse(0, RATON_MOVER, x, y, false);
                     break;
                 case MotionEvent.ACTION_MOVE:
-                    if (!ratonArrastrando && Math.hypot(x - ratonX, y - ratonY) > 14 * escala) {
+                    // un toque algo movido sigue siendo un toque; arrastrar de verdad (el mapa) pulsa y arrastra
+                    if (!ratonArrastrando && Math.hypot(x - ratonX, y - ratonY) > 26 * escala) {
                         ratonArrastrando = true;
                         org.libsdl.app.SDLActivity.onNativeMouse(BOTON_PRINCIPAL, RATON_PULSAR, ratonX, ratonY, false);
                     }
@@ -435,9 +478,14 @@ final class MandoTactil extends View {
                     if (ratonArrastrando) {
                         org.libsdl.app.SDLActivity.onNativeMouse(0, RATON_SOLTAR, x, y, false);
                     } else {
-                        org.libsdl.app.SDLActivity.onNativeMouse(0, RATON_MOVER, x, y, false);
-                        postDelayed(() -> org.libsdl.app.SDLActivity.onNativeMouse(BOTON_PRINCIPAL, RATON_PULSAR, x, y, false), 60);
-                        postDelayed(() -> org.libsdl.app.SDLActivity.onNativeMouse(0, RATON_SOLTAR, x, y, false), 160);
+                        // el clic donde se levanto el dedo (el cursor ya esta encima desde que se apoyo: el menu marca la
+                        // opcion), pulsado unos fotogramas: un menu lento (pausa, inicio) no lo pierde
+                        float cx = x, cy = y;
+                        org.libsdl.app.SDLActivity.onNativeMouse(0, RATON_MOVER, cx, cy, false);
+                        clicX = cx;
+                        clicY = cy;
+                        postDelayed(pulsarClic, 90);
+                        postDelayed(soltarClic, 260);
                     }
                     ratonArrastrando = false;
                     break;
@@ -456,10 +504,7 @@ final class MandoTactil extends View {
 
     private boolean bajar(int id, float x, float y) {
         if (conEditor() && botonEditar.contains(x, y)) {
-            vibrar();
-            soltarTodo();
-            editando = true;
-            elegido = null;
+            entrarEditor();
             return true;
         }
         for (Control c : controles) {
@@ -473,6 +518,7 @@ final class MandoTactil extends View {
             if (c.tipo == BOTON) {
                 vibrar();
                 if (c.boton == TECLA_ESC) tecla(111 /* KeyEvent.KEYCODE_ESCAPE */);
+                if (c.extra != null && c.extra.alternar) c.extraActivo = !c.extraActivo;
             }
             return true;
         }
@@ -532,21 +578,42 @@ final class MandoTactil extends View {
     }
 
     private void soltarTodo() {
-        for (Control c : controles) { c.puntero = -1; c.hastaMs = 0; }
+        for (Control c : controles) {
+            c.puntero = -1;
+            c.hastaMs = 0;
+            c.extraActivo = false;
+            if (c.teclasAbajo) {
+                c.teclasAbajo = false;
+                for (int k : c.extra.teclas) teclaCleo(k, false);
+            }
+        }
         punteroCamara = -1;
         camaraDX = camaraDY = 0;
     }
 
-    // ---- el editor: arrastrar para mover; la barra para tamano, opacidad, camara, vibracion ----
+    // ---- el editor: arrastrar para mover, tocar para ajustar; la barra de arriba, la tarjeta de ajustes y el selector
+    // de botones nuevos son zonas (dibujarEditor las rehace en cada dibujo) ----
 
     private void editar(MotionEvent ev, int accion) {
         int i = ev.getActionIndex();
         switch (accion) {
             case MotionEvent.ACTION_DOWN: {
                 float x = ev.getX(i), y = ev.getY(i);
-                for (int h = 0; h < herramientas.length; h++) {
-                    if (herramientas[h].contains(x, y)) { herramienta(h); vibrar(); return; }
+                for (int k = zonas.size() - 1; k >= 0; k--) {
+                    Zona z = zonas.get(k);
+                    if (!z.r.contains(x, y)) continue;
+                    vibrar();
+                    if (z.deslizador != null) {
+                        zonaArrastre = z;
+                        punteroZona = ev.getPointerId(i);
+                        deslizar(x);
+                    } else if (z.toque != null) {
+                        z.toque.run();
+                    }
+                    return;
                 }
+                // el selector es modal; la tarjeta no deja pasar el toque
+                if (eligiendo || tarjeta.contains(x, y)) return;
                 elegido = null;
                 for (int k = controles.size() - 1; k >= 0; k--) {
                     Control c = controles.get(k);
@@ -560,7 +627,12 @@ final class MandoTactil extends View {
                 }
                 break;
             }
-            case MotionEvent.ACTION_MOVE:
+            case MotionEvent.ACTION_MOVE: {
+                if (zonaArrastre != null) {
+                    int p = ev.findPointerIndex(punteroZona);
+                    if (p >= 0) deslizar(ev.getX(p));
+                    break;
+                }
                 if (elegido == null || punteroEdicion < 0) break;
                 int p = ev.findPointerIndex(punteroEdicion);
                 if (p < 0) break;
@@ -570,57 +642,244 @@ final class MandoTactil extends View {
                 edicionY = ev.getY(p);
                 colocar();
                 break;
+            }
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 punteroEdicion = -1;
+                zonaArrastre = null;
+                punteroZona = -1;
                 break;
         }
     }
 
-    private void herramienta(int h) {
-        switch (h) {
-            case 0: case 1: {
-                float paso = h == 0 ? -0.1f : 0.1f;
-                if (elegido != null) elegido.ajusteEscala = limitar(elegido.ajusteEscala + paso, 0.5f, 2f);
-                else tamano = limitar(tamano + paso, 0.6f, 1.6f);
-                break;
-            }
-            case 2: opacidad = limitar(opacidad - 0.1f, 0.2f, 1f); break;
-            case 3: opacidad = limitar(opacidad + 0.1f, 0.2f, 1f); break;
-            case 4: sensibilidad = limitar(sensibilidad - 0.2f, 0.4f, 3f); break;
-            case 5: sensibilidad = limitar(sensibilidad + 0.2f, 0.4f, 3f); break;
-            case H_VIBRAR: vibrar = !vibrar; break;
-            case H_DISENO: {
-                List<String> temas = PersonalizacionControles.temas(getContext());
-                int i = temas.indexOf(tema);
-                tema = temas.get((i + 1) % temas.size());
-                ajustes.edit().putString("tema", tema).apply();
-                recargar(String.format(Textos.t(Textos.DISENO), tema));
-                if (elegido != null) elegido = null;
-                break;
-            }
-            case H_IMPORTAR:
-                if (getContext() instanceof SaActivity) ((SaActivity) getContext()).importarControles();
-                break;
-            case H_RESTABLECER:
-                if (elegido != null) {
-                    elegido.ajusteX = elegido.ajusteY = 0;
-                    elegido.ajusteEscala = 1;
-                } else {
-                    for (Control c : controles) { c.ajusteX = c.ajusteY = 0; c.ajusteEscala = 1; }
-                    tamano = 1;
-                }
-                break;
-            case H_LISTO: salirEditor(); break;
-        }
+    private void deslizar(float x) {
+        RectF r = zonaArrastre.r;
+        zonaArrastre.deslizador.valor(limitar((x - r.left) / r.width(), 0, 1));
         colocar();
+    }
+
+    private void entrarEditor() {
+        vibrar();
+        soltarTodo();
+        editando = true;
+        elegido = null;
+        eligiendo = false;
     }
 
     private void salirEditor() {
         editando = false;
+        eligiendo = false;
         elegido = null;
         punteroEdicion = -1;
+        zonaArrastre = null;
         guardarAjustes();
+        guardarExtras();
+    }
+
+    private void cambiarDiseno() {
+        List<String> temas = PersonalizacionControles.temas(getContext());
+        int i = temas.indexOf(tema);
+        tema = temas.get((i + 1) % temas.size());
+        ajustes.edit().putString("tema", tema).apply();
+        plegarExtras();
+        recargar(String.format(Textos.t(Textos.DISENO), tema));
+        elegido = null;
+    }
+
+    private void restablecer() {
+        if (elegido != null) {
+            elegido.ajusteX = elegido.ajusteY = 0;
+            elegido.ajusteEscala = 1;
+        } else {
+            for (Control c : controles) {
+                if (c.extra != null) continue;
+                c.ajusteX = c.ajusteY = 0;
+                c.ajusteEscala = 1;
+            }
+            tamano = 1;
+        }
+        colocar();
+    }
+
+    // ---- los botones extra: se guardan aparte ("extras", JSON), con su sitio en unidades de la disposicion ----
+
+    private void cargarExtras() {
+        extras.clear();
+        try {
+            JSONArray lista = new JSONArray(ajustes.getString("extras", "[]"));
+            for (int i = 0; i < lista.length(); i++) {
+                JSONObject o = lista.getJSONObject(i);
+                Extra e = new Extra();
+                e.id = o.getString("id");
+                e.disposicion = o.isNull("disposicion") ? null : o.optString("disposicion", null);
+                JSONArray t = o.optJSONArray("teclas");
+                e.teclas = new int[t == null ? 0 : t.length()];
+                for (int k = 0; k < e.teclas.length; k++) e.teclas[k] = t.getInt(k);
+                e.mascara = o.optInt("mascara");
+                e.alternar = o.optBoolean("alternar");
+                e.x = (float) o.optDouble("x", 480);
+                e.y = (float) o.optDouble("y", 270);
+                e.escala = (float) o.optDouble("escala", 1);
+                e.etiqueta = o.optString("etiqueta", "?");
+                extras.add(e);
+            }
+        } catch (Exception e) {
+            Log.e("reSA", "mando tactil: botones extra", e);
+        }
+    }
+
+    private void guardarExtras() {
+        plegarExtras();
+        JSONArray lista = new JSONArray();
+        try {
+            for (Extra e : extras) {
+                JSONObject o = new JSONObject();
+                o.put("id", e.id);
+                o.put("disposicion", e.disposicion == null ? JSONObject.NULL : e.disposicion);
+                JSONArray t = new JSONArray();
+                for (int k : e.teclas) t.put(k);
+                o.put("teclas", t);
+                o.put("mascara", e.mascara);
+                o.put("alternar", e.alternar);
+                o.put("x", e.x);
+                o.put("y", e.y);
+                o.put("escala", e.escala);
+                o.put("etiqueta", e.etiqueta);
+                lista.put(o);
+            }
+        } catch (Exception e) {
+            Log.e("reSA", "mando tactil: guardar botones extra", e);
+        }
+        ajustes.edit().putString("extras", lista.toString()).putBoolean("fps", mostrarFps).apply();
+    }
+
+    /** Lo que el editor movio en los controles de los extras pasa a los extras. */
+    private void plegarExtras() {
+        for (Control c : controles) {
+            if (c.extra == null) continue;
+            c.extra.x = c.x + c.ajusteX;
+            c.extra.y = c.y + c.ajusteY;
+            c.extra.escala = c.ajusteEscala;
+            c.x = c.extra.x;
+            c.y = c.extra.y;
+            c.ajusteX = c.ajusteY = 0;
+        }
+    }
+
+    private List<Control> controlesExtra(String nombre) {
+        List<Control> lista = new ArrayList<>();
+        for (Extra e : extras) {
+            if (e.disposicion != null && !e.disposicion.equals(nombre)) continue;
+            Control c = new Control();
+            c.extra = e;
+            c.accion = e.id;
+            c.tipo = BOTON;
+            c.boton = SIN_BOTON;
+            c.x = e.x;
+            c.y = e.y;
+            c.tam = 62;
+            c.anchoHit = c.altoHit = 72;
+            c.ajusteEscala = e.escala;
+            lista.add(c);
+        }
+        return lista;
+    }
+
+    /** La disposicion de nuevo, con los extras de ahora; el elegido sigue elegido si era un extra. */
+    private void rehacer() {
+        Extra antes = elegido != null ? elegido.extra : null;
+        String actual = disposicion;
+        disposicion = "\u0000";
+        boolean seguia = editando;
+        cambiar(actual);
+        editando = seguia;
+        elegido = null;
+        if (antes != null) for (Control c : controles) if (c.extra == antes) elegido = c;
+        invalidate();
+    }
+
+    private void crearExtra() {
+        if (teclasElegidas.isEmpty() && botonesElegidos.isEmpty()) return;
+        plegarExtras();
+        Extra e = new Extra();
+        e.id = "extra" + System.currentTimeMillis();
+        e.disposicion = disposicion;
+        e.teclas = new int[teclasElegidas.size()];
+        for (int k = 0; k < e.teclas.length; k++) e.teclas[k] = teclasElegidas.get(k);
+        for (int b : botonesElegidos) e.mascara |= BOTONES_MANDO[b][1] == ES_L2 ? BIT_L2
+            : BOTONES_MANDO[b][1] == ES_R2 ? BIT_R2 : 1 << BOTONES_MANDO[b][1];
+        e.etiqueta = etiquetaSeleccion();
+        e.x = getWidth() / 2f / escala;
+        e.y = 330;
+        extras.add(e);
+        eligiendo = false;
+        guardarExtras();
+        Control nuevo = null;
+        rehacer();
+        for (Control c : controles) if (c.extra == e) nuevo = c;
+        elegido = nuevo;
+    }
+
+    private void borrarExtra(Extra e) {
+        plegarExtras();
+        extras.remove(e);
+        elegido = null;
+        guardarExtras();
+        rehacer();
+        elegido = null;
+    }
+
+    // ---- lo que se puede pulsar con un boton extra ----
+
+    /** Teclas de PC: nombre y codigo virtual de Windows (el que preguntan los CLEO con 0AB0). */
+    private static final Object[][] TECLAS_PC;
+    static {
+        List<Object[]> t = new ArrayList<>();
+        for (char c = 'A'; c <= 'Z'; c++) t.add(new Object[] {String.valueOf(c), (int) c});
+        for (char c = '0'; c <= '9'; c++) t.add(new Object[] {String.valueOf(c), (int) c});
+        for (int f = 1; f <= 12; f++) t.add(new Object[] {"F" + f, 0x6F + f});
+        Object[][] otras = {
+            {"Enter", 0x0D}, {"Space", 0x20}, {"Tab", 0x09}, {"Shift", 0x10}, {"Ctrl", 0x11}, {"Alt", 0x12},
+            {"Backspace", 0x08}, {"Esc", 0x1B}, {"Insert", 0x2D}, {"Delete", 0x2E}, {"Home", 0x24}, {"End", 0x23},
+            {"PgUp", 0x21}, {"PgDn", 0x22}, {"←", 0x25}, {"↑", 0x26}, {"→", 0x27}, {"↓", 0x28},
+            {"Num+", 0x6B}, {"Num-", 0x6D}, {"Num*", 0x6A}, {"Num/", 0x6F},
+            {"Num0", 0x60}, {"Num1", 0x61}, {"Num2", 0x62}, {"Num3", 0x63}, {"Num4", 0x64}, {"Num5", 0x65},
+            {"Num6", 0x66}, {"Num7", 0x67}, {"Num8", 0x68}, {"Num9", 0x69},
+        };
+        t.addAll(Arrays.asList(otras));
+        TECLAS_PC = t.toArray(new Object[0][]);
+    }
+
+    /** Botones del mando: nombre y SDL_GameControllerButton (o ES_L2, ES_R2). */
+    private static final int[][] BOTONES_MANDO = {
+        {0, A}, {1, B}, {2, X}, {3, Y}, {4, L1}, {5, R1}, {6, ES_L2}, {7, ES_R2}, {8, L3}, {9, R3}, {10, BACK},
+        {11, START}, {12, ARRIBA}, {13, ABAJO}, {14, IZQUIERDA}, {15, DERECHA},
+    };
+    private static final String[] NOMBRES_MANDO = {
+        "A", "B", "X", "Y", "L1", "R1", "L2", "R2", "L3", "R3", "Select", "Start", "D↑", "D↓", "D←", "D→",
+    };
+
+    private String etiquetaSeleccion() {
+        StringBuilder b = new StringBuilder();
+        for (int k : teclasElegidas) {
+            if (b.length() > 0) b.append('+');
+            b.append(nombreTecla(k));
+        }
+        for (int m : botonesElegidos) {
+            if (b.length() > 0) b.append('+');
+            b.append(NOMBRES_MANDO[m]);
+        }
+        return b.toString();
+    }
+
+    private static String nombreTecla(int vk) {
+        for (Object[] t : TECLAS_PC) if ((int) t[1] == vk) return (String) t[0];
+        return String.format(Locale.ROOT, "%02X", vk);
+    }
+
+    /** Una tecla de PC para los CLEO (0AB0 en cleo.cpp). */
+    private void teclaCleo(int vk, boolean abajo) {
+        try { nativeTecla(vk, abajo); } catch (UnsatisfiedLinkError e) { /* libmain.so aun no */ }
     }
 
     private static float limitar(float v, float min, float max) { return Math.max(min, Math.min(max, v)); }
@@ -629,6 +888,11 @@ final class MandoTactil extends View {
 
     private void fotograma() {
         long ahora = System.currentTimeMillis();
+        if (mostrarFps && ahora - ultimoFps > 500) {
+            ultimoFps = ahora;
+            try { fps = nativeFps(); } catch (UnsatisfiedLinkError e) { fps = 0; }
+            invalidate();
+        }
         if (ahora - ultimoContexto > 150) {
             ultimoContexto = ahora;
             int contexto = 0;
@@ -648,6 +912,19 @@ final class MandoTactil extends View {
                     continue;
                 }
                 if (c.tipo == CAMARA) continue;
+                if (c.extra != null) {
+                    boolean p = c.extra.alternar ? c.extraActivo : c.puntero >= 0 || c.hastaMs > ahora;
+                    if (p != c.teclasAbajo) {
+                        c.teclasAbajo = p;
+                        for (int k : c.extra.teclas) teclaCleo(k, p);
+                    }
+                    if (p) {
+                        botones |= c.extra.mascara & ~(BIT_L2 | BIT_R2);
+                        if ((c.extra.mascara & BIT_L2) != 0) ejes[GATILLO_L] = 1;
+                        if ((c.extra.mascara & BIT_R2) != 0) ejes[GATILLO_R] = 1;
+                    }
+                    continue;
+                }
                 // "release": solo al levantar el dedo; el resto mientras esta abajo, y una pulsacion corta minima
                 boolean pulsado = c.soltar ? c.puntero < 0 && c.hastaMs > ahora : c.puntero >= 0 || c.hastaMs > ahora;
                 if (!pulsado) continue;
@@ -703,6 +980,10 @@ final class MandoTactil extends View {
             float x = c.cx, y = c.cy;
             if ((c.tipo == STICK || c.tipo == STICK_DINAMICO) && c.puntero >= 0) { x = c.origenX; y = c.origenY; }
             boolean marcado = activo || (editando && c == elegido);
+            if (c.extra != null) {
+                dibujarExtra(lienzo, c, x, y, activo || c.extraActivo);
+                continue;
+            }
             if (c.completo) {
                 dibujarCompleto(lienzo, c, x, y, activo);
                 continue;
@@ -728,13 +1009,15 @@ final class MandoTactil extends View {
                 lienzo.drawBitmap(c.icono, null, destino, pintura);
                 pintura.setColorFilter(null);
             }
-            if ((c.tipo == STICK || c.tipo == STICK_DINAMICO) && c.puntero >= 0) {
-                float dx = c.dedoX - x, dy = c.dedoY - y, m = (float) Math.hypot(dx, dy);
+            if (c.tipo == STICK || c.tipo == STICK_DINAMICO) {
+                float dx = c.puntero >= 0 ? c.dedoX - x : 0, dy = c.puntero >= 0 ? c.dedoY - y : 0;
+                float m = (float) Math.hypot(dx, dy);
                 if (m > c.radio) { dx *= c.radio / m; dy *= c.radio / m; }
                 pintura.setColor(colorGlifo);
                 lienzo.drawCircle(x + dx * .62f, y + dy * .62f, c.radio * .26f, pintura);
             }
         }
+        dibujarFps(lienzo);
         if (conEditor()) dibujarEditor(lienzo);
         if (aviso != null && ahora < avisoHasta) {
             lienzo.drawText(aviso, getWidth() / 2f, getHeight() - 30 * escala, texto);
@@ -763,8 +1046,9 @@ final class MandoTactil extends View {
             lienzo.drawCircle(x, y, c.radio * 1.04f, pintura);
             pintura.setStyle(Paint.Style.FILL);
         }
-        if (stick && c.puntero >= 0) {
-            float dx = c.dedoX - x, dy = c.dedoY - y, m = (float) Math.hypot(dx, dy);
+        if (stick) {
+            float dx = c.puntero >= 0 ? c.dedoX - x : 0, dy = c.puntero >= 0 ? c.dedoY - y : 0;
+            float m = (float) Math.hypot(dx, dy);
             if (m > c.radio) { dx *= c.radio / m; dy *= c.radio / m; }
             float px = x + dx * .62f, py = y + dy * .62f, pr = c.radio * .42f;
             pintura.setAlpha(255);
@@ -775,6 +1059,144 @@ final class MandoTactil extends View {
                 lienzo.drawCircle(px, py, c.radio * .26f, pintura);
             }
         }
+    }
+
+    /** Un boton extra: placa redonda del tema con su nombre (las teclas o botones que pulsa). */
+    private void dibujarExtra(Canvas lienzo, Control c, float x, float y, boolean marcado) {
+        float r = c.radio;
+        pintura.setColorFilter(null);
+        pintura.setStyle(Paint.Style.FILL);
+        pintura.setColor(marcado ? acento : carcasa);
+        pintura.setAlpha(Math.round(marcado ? 240 : opacidad * 255));
+        lienzo.drawCircle(x, y, r, pintura);
+        pintura.setStyle(Paint.Style.STROKE);
+        pintura.setStrokeWidth(Math.max(1, (editando && c == elegido ? 3f : 2.2f) * escala));
+        pintura.setColor(editando && c == elegido ? acento : borde);
+        pintura.setAlpha(255);
+        lienzo.drawCircle(x, y, r, pintura);
+        pintura.setStyle(Paint.Style.FILL);
+        // el nombre, que quepa
+        String etiqueta = c.extra.etiqueta;
+        float tam = 15 * escala;
+        texto.setTextSize(tam);
+        texto.setFakeBoldText(true);
+        float ancho = texto.measureText(etiqueta);
+        if (ancho > r * 1.6f) {
+            tam *= r * 1.6f / ancho;
+            texto.setTextSize(tam);
+        }
+        texto.setColor(marcado ? (Color.luminance(acento) >= .18f ? Color.BLACK : Color.WHITE) : Color.WHITE);
+        texto.setAlpha(Math.round(255 * Math.max(opacidad, marcado ? 1 : 0.5f)));
+        lienzo.drawText(etiqueta, x, y + tam * 0.36f, texto);
+        if (c.extra.alternar && c.extraActivo) lienzo.drawCircle(x, y - r * 0.62f, 3.5f * escala, texto);
+        restaurarTexto();
+    }
+
+    private void restaurarTexto() {
+        texto.setTextSize(13 * escala);
+        texto.setFakeBoldText(false);
+        texto.setColor(Color.WHITE);
+        texto.setTextAlign(Paint.Align.CENTER);
+    }
+
+    // ---- el editor ----
+
+    private static final int FONDO_BARRA = 0xEB101310, FONDO_TARJETA = 0xEB161A16, FONDO_PILDORA = 0xFF283028,
+        GRIS = 0xFFB4BDB0;
+
+    /** Un boton del editor: se coloca en la fila (flujo) y se dibuja despues. */
+    private static final class Pildora {
+        final String texto;
+        final boolean destacada;
+        final Runnable accion;
+        final RectF r = new RectF();
+
+        Pildora(String texto, boolean destacada, Runnable accion) {
+            this.texto = texto;
+            this.destacada = destacada;
+            this.accion = accion;
+        }
+    }
+
+    private float anchoPildora(String t, float relleno) {
+        texto.setTextSize(13 * escala);
+        return texto.measureText(t) + 2 * relleno;
+    }
+
+    /** Coloca las pildoras de izquierda a derecha desde (x, y), con salto de fila; devuelve el fondo de la ultima. */
+    private float fluir(List<Pildora> lista, float x, float y, float ancho, float alto, float relleno) {
+        float cx = x, cy = y, hueco = 6 * escala;
+        for (Pildora p : lista) {
+            float w = anchoPildora(p.texto, relleno);
+            if (cx > x && cx + w > x + ancho) {
+                cx = x;
+                cy += alto + hueco;
+            }
+            p.r.set(cx, cy, cx + w, cy + alto);
+            cx += w + hueco;
+        }
+        return lista.isEmpty() ? y : cy + alto;
+    }
+
+    private void pintarPildoras(Canvas lienzo, List<Pildora> lista) {
+        for (Pildora p : lista) {
+            float radio = p.r.height() / 2;
+            fondo.setStyle(Paint.Style.FILL);
+            fondo.setColor(p.destacada ? acento : FONDO_PILDORA);
+            lienzo.drawRoundRect(p.r, radio, radio, fondo);
+            fondo.setStyle(Paint.Style.STROKE);
+            fondo.setStrokeWidth(Math.max(1, escala));
+            fondo.setColor(p.destacada ? acento : borde);
+            fondo.setAlpha(p.destacada ? 255 : 150);
+            lienzo.drawRoundRect(p.r, radio, radio, fondo);
+            fondo.setAlpha(255);
+            texto.setTextSize(13 * escala);
+            texto.setColor(p.destacada && Color.luminance(acento) >= .18f ? Color.BLACK : Color.WHITE);
+            lienzo.drawText(p.texto, p.r.centerX(), p.r.centerY() + 4.6f * escala, texto);
+            Zona z = new Zona();
+            z.r.set(p.r);
+            z.toque = () -> { p.accion.run(); invalidate(); };
+            zonas.add(z);
+        }
+        restaurarTexto();
+    }
+
+    /** Una fila con nombre, barra deslizante y valor; frac de 0 a 1. */
+    private void filaDeslizador(Canvas lienzo, float l, float y, float ancho, String nombre, float frac, String valor,
+                                Deslizador d) {
+        float e = escala, cy = y + 17 * e;
+        texto.setTextAlign(Paint.Align.LEFT);
+        texto.setColor(Color.WHITE);
+        lienzo.drawText(nombre, l, cy + 4.6f * e, texto);
+        texto.setTextAlign(Paint.Align.RIGHT);
+        texto.setColor(GRIS);
+        lienzo.drawText(valor, l + ancho, cy + 4.6f * e, texto);
+        float x0 = l + 118 * e, x1 = l + ancho - 56 * e, xf = x0 + (x1 - x0) * limitar(frac, 0, 1);
+        fondo.setStyle(Paint.Style.FILL);
+        fondo.setColor(0xFF3A423A);
+        lienzo.drawRoundRect(x0, cy - 2.5f * e, x1, cy + 2.5f * e, 2.5f * e, 2.5f * e, fondo);
+        fondo.setColor(acento);
+        lienzo.drawRoundRect(x0, cy - 2.5f * e, xf, cy + 2.5f * e, 2.5f * e, 2.5f * e, fondo);
+        fondo.setColor(Color.WHITE);
+        lienzo.drawCircle(xf, cy, 9 * e, fondo);
+        Zona z = new Zona();
+        z.r.set(x0, y, x1, y + 34 * e);
+        z.deslizador = f -> { d.valor(f); invalidate(); };
+        zonas.add(z);
+        restaurarTexto();
+    }
+
+    private void avisarReinicio() {
+        aviso = Textos.t(Textos.AL_REINICIAR);
+        avisoHasta = System.currentTimeMillis() + 4000;
+    }
+
+    private static String porcentaje(float v) { return Math.round(v * 100) + "%"; }
+
+    private String nombreControl(Control c) {
+        if (c.extra != null) return Textos.t(Textos.BOTON_EXTRA) + ": " + c.extra.etiqueta;
+        JSONObject a = acciones.get(c.accion);
+        return a != null ? a.optString("label", c.accion) : c.accion;
     }
 
     private void dibujarEditor(Canvas lienzo) {
@@ -793,29 +1215,203 @@ final class MandoTactil extends View {
             }
             return;
         }
-        float t = texto.getTextSize();
-        lienzo.drawText(Textos.t(Textos.AYUDA), getWidth() / 2f, 50 * escala, texto);
-        for (int h = 0; h < herramientas.length; h++) {
-            RectF r = herramientas[h];
-            pintura.setColorFilter(null);
-            pintura.setStyle(Paint.Style.FILL);
-            pintura.setColor(h == H_LISTO ? acento : carcasa);
-            pintura.setAlpha(230);
-            lienzo.drawRoundRect(r, 8 * escala, 8 * escala, pintura);
-            pintura.setStyle(Paint.Style.STROKE);
-            pintura.setStrokeWidth(Math.max(1, escala));
-            pintura.setColor(borde);
-            lienzo.drawRoundRect(r, 8 * escala, 8 * escala, pintura);
-            pintura.setStyle(Paint.Style.FILL);
-            String etiqueta = h == H_VIBRAR ? Textos.t(vibrar ? Textos.VIBRACION_SI : Textos.VIBRACION_NO)
-                : h == H_DISENO ? String.format(Textos.t(Textos.DISENO), tema) : Textos.t(HERRAMIENTAS[h]);
-            lienzo.drawText(etiqueta, r.centerX(), r.centerY() + t * 0.35f, texto);
+        zonas.clear();
+        float e = escala, ancho = getWidth();
+        // la barra de arriba: titulo y ayuda a la izquierda, acciones a la derecha
+        fondo.setStyle(Paint.Style.FILL);
+        fondo.setColor(FONDO_BARRA);
+        lienzo.drawRect(0, 0, ancho, 56 * e, fondo);
+        fondo.setColor(acento);
+        lienzo.drawRect(0, 56 * e - Math.max(1, 1.5f * e), ancho, 56 * e, fondo);
+        texto.setTextAlign(Paint.Align.LEFT);
+        texto.setTextSize(15 * e);
+        texto.setFakeBoldText(true);
+        lienzo.drawText(String.format(Textos.t(Textos.TITULO), disposicion.replace('_', ' ')), 16 * e, 25 * e, texto);
+        texto.setFakeBoldText(false);
+        texto.setTextSize(12 * e);
+        texto.setColor(GRIS);
+        lienzo.drawText(Textos.t(Textos.AYUDA), 16 * e, 44 * e, texto);
+        restaurarTexto();
+        List<Pildora> barra = new ArrayList<>();
+        barra.add(new Pildora(Textos.t(Textos.ANADIR), false, () -> {
+            eligiendo = true;
+            pestana = 0;
+            teclasElegidas.clear();
+            botonesElegidos.clear();
+            elegido = null;
+        }));
+        barra.add(new Pildora(String.format(Textos.t(Textos.DISENO), tema), false, this::cambiarDiseno));
+        barra.add(new Pildora(Textos.t(Textos.IMPORTAR), false, () -> {
+            aviso = Textos.t(Textos.AYUDA_IMPORTAR);
+            avisoHasta = System.currentTimeMillis() + 5000;
+            if (getContext() instanceof SaActivity) ((SaActivity) getContext()).importarControles();
+        }));
+        barra.add(new Pildora(Textos.t(Textos.LISTO), true, this::salirEditor));
+        float relleno = 14 * e, total = -6 * e;
+        for (Pildora p : barra) total += anchoPildora(p.texto, relleno) + 6 * e;
+        fluir(barra, ancho - 12 * e - total, 12 * e, total + 1, 32 * e, relleno);
+        pintarPildoras(lienzo, barra);
+        if (eligiendo) {
+            tarjeta.setEmpty();
+            dibujarSelector(lienzo);
+        } else {
+            dibujarTarjeta(lienzo);
         }
-        String estado = String.format(Locale.ROOT, Textos.t(Textos.ESTADO),
-            Math.round((elegido != null ? elegido.ajusteEscala : tamano) * 100), Math.round(opacidad * 100),
-            Math.round(sensibilidad * 100)) + (elegido != null ? Textos.t(Textos.ELEGIDO) : "");
-        lienzo.drawText(estado, getWidth() / 2f, 150 * escala, texto);
-        lienzo.drawText(Textos.t(Textos.AYUDA_IMPORTAR), getWidth() / 2f, 170 * escala, texto);
+    }
+
+    /** Los ajustes: de todos los controles, o del elegido. */
+    private void dibujarTarjeta(Canvas lienzo) {
+        float e = escala, w = Math.min(470 * e, getWidth() * 0.46f), l = (getWidth() - w) / 2, t = 66 * e;
+        float dentro = w - 32 * e;
+        List<Pildora> botones = new ArrayList<>();
+        int filas;
+        if (elegido == null) {
+            filas = 3;
+            botones.add(new Pildora(Textos.t(Textos.VIBRACION) + ": " + Textos.t(vibrar ? Textos.SI : Textos.NO),
+                vibrar, () -> vibrar = !vibrar));
+            botones.add(new Pildora(Textos.t(Textos.FPS) + ": " + Textos.t(mostrarFps ? Textos.SI : Textos.NO),
+                mostrarFps, () -> { mostrarFps = !mostrarFps; fps = 0; }));
+            int resolucion = ajustes.getInt("resolucion", 100), limite = ajustes.getInt("limite", 30);
+            botones.add(new Pildora(String.format(Textos.t(Textos.RESOLUCION), resolucion), false, () -> {
+                int[] pasos = {100, 85, 75, 67, 50};
+                int i = 0;
+                while (i < pasos.length && pasos[i] != resolucion) i++;
+                ajustes.edit().putInt("resolucion", pasos[(i + 1) % pasos.length]).apply();
+                avisarReinicio();
+            }));
+            botones.add(new Pildora(String.format(Textos.t(Textos.LIMITE), limite), limite == 60, () -> {
+                ajustes.edit().putInt("limite", limite == 30 ? 60 : 30).apply();
+                avisarReinicio();
+            }));
+            botones.add(new Pildora(Textos.t(Textos.RESTABLECER_TODO), false, this::restablecer));
+            botones.add(new Pildora(Textos.t(Textos.ENVIAR_LOGS), false, () -> {
+                if (getContext() instanceof android.app.Activity)
+                    InformeFallos.abrirIssue((android.app.Activity) getContext(), "registro enviado desde el juego");
+            }));
+        } else {
+            filas = 1;
+            Control c = elegido;
+            if (c.extra == null) {
+                botones.add(new Pildora(Textos.t(Textos.RESTABLECER), false, this::restablecer));
+            } else {
+                botones.add(new Pildora(Textos.t(c.extra.alternar ? Textos.MODO_ALTERNAR : Textos.MODO_MANTENER),
+                    c.extra.alternar, () -> { c.extra.alternar = !c.extra.alternar; c.extraActivo = false; }));
+                botones.add(new Pildora(Textos.t(c.extra.disposicion == null ? Textos.EN_TODAS : Textos.SOLO_AQUI),
+                    c.extra.disposicion == null, () -> {
+                        plegarExtras();
+                        c.extra.disposicion = c.extra.disposicion == null ? disposicion : null;
+                        guardarExtras();
+                    }));
+                botones.add(new Pildora(Textos.t(Textos.ELIMINAR), false, () -> borrarExtra(c.extra)));
+            }
+        }
+        float yBotones = t + 40 * e + filas * 34 * e + 6 * e;
+        float fin = fluir(botones, l + 16 * e, yBotones, dentro, 30 * e, 12 * e);
+        tarjeta.set(l, t, l + w, fin + 14 * e);
+        fondo.setStyle(Paint.Style.FILL);
+        fondo.setColor(FONDO_TARJETA);
+        lienzo.drawRoundRect(tarjeta, 14 * e, 14 * e, fondo);
+        fondo.setStyle(Paint.Style.STROKE);
+        fondo.setStrokeWidth(Math.max(1, e));
+        fondo.setColor(borde);
+        fondo.setAlpha(120);
+        lienzo.drawRoundRect(tarjeta, 14 * e, 14 * e, fondo);
+        fondo.setAlpha(255);
+        texto.setTextAlign(Paint.Align.LEFT);
+        texto.setTextSize(14 * e);
+        texto.setFakeBoldText(true);
+        lienzo.drawText(elegido == null ? Textos.t(Textos.TODOS) : nombreControl(elegido), l + 16 * e, t + 26 * e, texto);
+        restaurarTexto();
+        float y = t + 40 * e;
+        if (elegido == null) {
+            filaDeslizador(lienzo, l + 16 * e, y, dentro, Textos.t(Textos.TAMANO), (tamano - 0.6f) / 1.0f,
+                porcentaje(tamano), f -> tamano = 0.6f + f);
+            filaDeslizador(lienzo, l + 16 * e, y + 34 * e, dentro, Textos.t(Textos.OPACIDAD), (opacidad - 0.2f) / 0.8f,
+                porcentaje(opacidad), f -> opacidad = 0.2f + f * 0.8f);
+            filaDeslizador(lienzo, l + 16 * e, y + 68 * e, dentro, Textos.t(Textos.CAMARA), (sensibilidad - 0.4f) / 2.6f,
+                porcentaje(sensibilidad), f -> sensibilidad = 0.4f + f * 2.6f);
+        } else {
+            Control c = elegido;
+            filaDeslizador(lienzo, l + 16 * e, y, dentro, Textos.t(Textos.TAMANO), (c.ajusteEscala - 0.5f) / 1.5f,
+                porcentaje(c.ajusteEscala), f -> c.ajusteEscala = 0.5f + f * 1.5f);
+        }
+        pintarPildoras(lienzo, botones);
+    }
+
+    /** El selector de un boton nuevo: teclas de PC (para los CLEO) y botones del mando, varios a la vez. */
+    private void dibujarSelector(Canvas lienzo) {
+        float e = escala, w = Math.min(getWidth() * 0.9f, 1000 * e), l = (getWidth() - w) / 2, t = 66 * e;
+        float b = getHeight() - 10 * e;
+        RectF caja = new RectF(l, t, l + w, b);
+        fondo.setStyle(Paint.Style.FILL);
+        fondo.setColor(FONDO_TARJETA);
+        lienzo.drawRoundRect(caja, 14 * e, 14 * e, fondo);
+        // lo de debajo no se toca mientras esta abierto
+        Zona tapa = new Zona();
+        tapa.r.set(caja);
+        tapa.toque = () -> { };
+        zonas.add(tapa);
+        texto.setTextAlign(Paint.Align.LEFT);
+        texto.setTextSize(16 * e);
+        texto.setFakeBoldText(true);
+        lienzo.drawText(Textos.t(Textos.NUEVO_BOTON), l + 18 * e, t + 28 * e, texto);
+        texto.setFakeBoldText(false);
+        texto.setTextSize(12 * e);
+        texto.setColor(GRIS);
+        lienzo.drawText(Textos.t(Textos.AYUDA_NUEVO), l + 18 * e, t + 47 * e, texto);
+        restaurarTexto();
+        List<Pildora> pestanas = new ArrayList<>();
+        pestanas.add(new Pildora(Textos.t(Textos.TECLAS), pestana == 0, () -> pestana = 0));
+        pestanas.add(new Pildora(Textos.t(Textos.MANDO), pestana == 1, () -> pestana = 1));
+        float y = fluir(pestanas, l + 18 * e, t + 58 * e, w - 36 * e, 30 * e, 16 * e) + 12 * e;
+        pintarPildoras(lienzo, pestanas);
+        List<Pildora> fichas = new ArrayList<>();
+        if (pestana == 0) {
+            for (Object[] tecla : TECLAS_PC) {
+                int vk = (int) tecla[1];
+                fichas.add(new Pildora((String) tecla[0], teclasElegidas.contains(vk), () -> {
+                    if (teclasElegidas.contains(vk)) teclasElegidas.remove(Integer.valueOf(vk));
+                    else if (teclasElegidas.size() + botonesElegidos.size() < 4) teclasElegidas.add(vk);
+                }));
+            }
+        } else {
+            for (int i = 0; i < NOMBRES_MANDO.length; i++) {
+                int m = i;
+                fichas.add(new Pildora(NOMBRES_MANDO[i], botonesElegidos.contains(m), () -> {
+                    if (botonesElegidos.contains(m)) botonesElegidos.remove(Integer.valueOf(m));
+                    else if (teclasElegidas.size() + botonesElegidos.size() < 4) botonesElegidos.add(m);
+                }));
+            }
+        }
+        fluir(fichas, l + 18 * e, y, w - 36 * e, 28 * e, 11 * e);
+        pintarPildoras(lienzo, fichas);
+        // abajo: lo elegido y crear o cancelar
+        boolean algo = !teclasElegidas.isEmpty() || !botonesElegidos.isEmpty();
+        texto.setTextAlign(Paint.Align.LEFT);
+        texto.setColor(algo ? Color.WHITE : GRIS);
+        lienzo.drawText(algo ? String.format(Textos.t(Textos.SELECCION), etiquetaSeleccion())
+            : Textos.t(Textos.NADA_ELEGIDO), l + 18 * e, b - 24 * e, texto);
+        restaurarTexto();
+        List<Pildora> fin = new ArrayList<>();
+        fin.add(new Pildora(Textos.t(Textos.CANCELAR), false, () -> eligiendo = false));
+        fin.add(new Pildora(Textos.t(Textos.CREAR), algo, this::crearExtra));
+        float relleno = 18 * e, total = -6 * e;
+        for (Pildora p : fin) total += anchoPildora(p.texto, relleno) + 6 * e;
+        fluir(fin, l + w - 18 * e - total, b - 46 * e, total + 1, 32 * e, relleno);
+        pintarPildoras(lienzo, fin);
+    }
+
+    private void dibujarFps(Canvas lienzo) {
+        if (!mostrarFps || disposicion == null || editando) return;
+        texto.setTextAlign(Paint.Align.LEFT);
+        texto.setTextSize(14 * escala);
+        texto.setFakeBoldText(true);
+        texto.setColor(fps >= 50 ? 0xFF7CD36B : fps >= 27 ? 0xFFF2C230 : 0xFFF26B5B);
+        texto.setShadowLayer(3 * escala, 0, 0, Color.BLACK);
+        lienzo.drawText(String.format(Locale.ROOT, "%.0f FPS", fps), botonEditar.right + 12 * escala,
+            botonEditar.centerY() + 5 * escala, texto);
+        texto.clearShadowLayer();
+        restaurarTexto();
     }
 
     private void forma(Canvas lienzo, Control c, float x, float y, float r) {

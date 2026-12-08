@@ -53,3 +53,38 @@ extern "C" int resa_idioma_juego()
 {
     return FrontEndMenuManager.m_PrefsLanguage;
 }
+
+// ---- los fotogramas por segundo: el bucle del juego (osw_linux.cpp, GS_PLAYING_GAME) llama una vez por fotograma ----
+
+#include <android/log.h>
+#include <time.h>
+#include "skeleton/skeleton.h"
+
+static volatile float gFps;
+
+extern "C" void resa_fotograma()
+{
+    static long long inicio, ultimoLog;
+    static int cuenta;
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    long long ahora = (long long)t.tv_sec * 1000 + t.tv_nsec / 1000000;
+    if (inicio == 0)
+        inicio = ultimoLog = ahora;
+    cuenta++;
+    if (ahora - inicio >= 1000) {
+        gFps = cuenta * 1000.0f / (float)(ahora - inicio);
+        cuenta = 0;
+        inicio = ahora;
+        if (ahora - ultimoLog >= 10000) {
+            ultimoLog = ahora;
+            __android_log_print(ANDROID_LOG_INFO, "reSA", "fps: %.1f (%dx%d)", gFps, RsGlobal.screenWidth,
+                                RsGlobal.screenHeight);
+        }
+    }
+}
+
+extern "C" float resa_fps()
+{
+    return gFps;
+}

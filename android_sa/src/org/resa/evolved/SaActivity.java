@@ -22,6 +22,7 @@ public final class SaActivity extends SDLActivity {
     @Override
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
+        InformeFallos.vigilarExcepciones();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 28) {
             // pantalla completa tambien bajo el notch: el juego usa todo el ancho (panoramica)
@@ -34,6 +35,19 @@ public final class SaActivity extends SDLActivity {
             mLayout.addView(mando, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
+    }
+
+    // el informe de fallos: mientras el juego esta delante, la marca de "en marcha" (si sigue al abrir, se cerro mal)
+    @Override
+    protected void onResume() {
+        super.onResume();
+        InformeFallos.enMarcha(true);
+    }
+
+    @Override
+    protected void onPause() {
+        InformeFallos.enMarcha(false);
+        super.onPause();
     }
 
     private static final int PEDIR_CONTROLES = 4701;
@@ -78,6 +92,14 @@ public final class SaActivity extends SDLActivity {
 
     @Override
     protected String[] getArguments() {
+        // la calidad del mando tactil (editor): resolucion de render y limite de fps, para el motor al arrancar
+        android.content.SharedPreferences ajustes = getSharedPreferences("mando_tactil", MODE_PRIVATE);
+        try {
+            android.system.Os.setenv("RESA_RESOLUCION", String.valueOf(ajustes.getInt("resolucion", 100)), true);
+            android.system.Os.setenv("GTASA_PORT_FRAMELIMITER", ajustes.getInt("limite", 30) == 30 ? "1" : "0", true);
+        } catch (android.system.ErrnoException e) {
+            android.util.Log.e("reSA", "calidad", e);
+        }
         File datos = new File(Environment.getExternalStorageDirectory(), InicioActivity.CARPETA);
         return new String[] { "--data", datos.getAbsolutePath() };
     }

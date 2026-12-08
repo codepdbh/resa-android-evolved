@@ -30,8 +30,13 @@ public final class InicioActivity extends Activity {
                         + "(models, data, audio, anim...) en:\n" + datos.getAbsolutePath());
                 return;
             }
-            startActivity(new Intent(this, SaActivity.class));
-            finish();
+            Runnable jugar = () -> {
+                startActivity(new Intent(this, SaActivity.class));
+                finish();
+            };
+            // la ultima partida acabo mal: ofrecer el informe antes de jugar
+            if (InformeFallos.huboFallo()) InformeFallos.ofrecer(this, jugar);
+            else jugar.run();
         } else if (!pedido) {
             pedido = true;
             pedirAcceso();
