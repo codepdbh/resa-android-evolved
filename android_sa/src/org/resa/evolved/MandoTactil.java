@@ -459,10 +459,12 @@ final class MandoTactil extends View {
         switch (accion) {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN: {
+                // en juego todos los toques son de la capa, tambien los que no caen en nada: uno que siguiera hacia SDL
+                // se llevaria el gesto entero, y SDL hace de cada dedo un clic del raton, que en juego es atacar (un
+                // dedo apoyado fuera de los botones convertia "subir al vehiculo" en un punetazo). Los menus van aparte
+                // (raton, arriba)
                 int i = ev.getActionIndex();
-                boolean tomado = bajar(ev.getPointerId(i), ev.getX(i), ev.getY(i));
-                // un primer dedo que no toca nada sigue hacia SDL (el raton del juego, en los menus)
-                if (!tomado && accion == MotionEvent.ACTION_DOWN) return false;
+                bajar(ev.getPointerId(i), ev.getX(i), ev.getY(i));
                 break;
             }
             case MotionEvent.ACTION_MOVE:
