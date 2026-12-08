@@ -1,7 +1,7 @@
 """APK del juego sobre sa_modern (org.resa.evolved): Java de android_sa/ y de SDL2, y las bibliotecas de native/sa.
 
 El APK no lleva datos del juego: los lee de la memoria interna (carpeta reSA). Uso:
-    python -I tools/build_sa_apk.py [--instalar]
+    python -I tools/build_sa_apk.py [--instalar] [--abi armeabi-v7a]
 Las bibliotecas salen de `python -I tools/sa_android.py` (.build/sa-android): libmain.so (el juego) y libSDL2.so;
 libc++_shared.so sale del NDK. Firma de depuracion.
 """
@@ -21,7 +21,13 @@ JAVA = ROOT / 'android_sa'
 JAVA_SDL = ROOT / 'upstream/SDL2/android-project/app/src/main/java'
 BUILD = ROOT / '.build/sa-android'
 NDK = Path(os.environ.get('LOCALAPPDATA', '')) / 'Android/Sdk/ndk/28.2.13676358'
-LIBCXX = NDK / 'toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so'
+SYSROOT_LIB = NDK / 'toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/lib'
+# por ABI: la carpeta de las bibliotecas del motor, el triple del NDK (libc++_shared.so) y el APK
+ABIS = {
+    'arm64-v8a': (ROOT / '.build/sa-android', 'aarch64-linux-android', ROOT / 'dist/reSA-sa-arm64-debug.apk'),
+    'armeabi-v7a': (ROOT / '.build/sa-android-v7a', 'arm-linux-androideabi', ROOT / 'dist/reSA-sa-armv7-debug.apk'),
+}
+LIBCXX = SYSROOT_LIB / 'aarch64-linux-android/libc++_shared.so'
 SALIDA = ROOT / 'dist/reSA-sa-arm64-debug.apk'
 
 
@@ -83,7 +89,11 @@ def iconos_gta(controles):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--instalar', action='store_true', help='adb install -r y permiso de acceso a archivos')
+    p.add_argument('--abi', default='arm64-v8a', choices=sorted(ABIS), help='armeabi-v7a: ARM de 32 bits, experimental')
     args = p.parse_args()
+    global BUILD, LIBCXX, SALIDA
+    BUILD, triple, SALIDA = ABIS[args.abi]
+    LIBCXX = SYSROOT_LIB / triple / 'libc++_shared.so'
     bt, ndk_bin, target, jdk = ba.locate()
     work = ROOT / '.build/android-sa'
     work.mkdir(parents=True, exist_ok=True)
@@ -92,10 +102,11 @@ def main():
     libs = []
     for nombre, origen in (('libmain.so', buscar_so('libmain.so')), ('libSDL2.so', buscar_so('libSDL2.so')),
                            ('libc++_shared.so', LIBCXX)):
-        ba.elf_alignment(ndk_bin / 'llvm-readelf.exe', origen)
+        if args.abi == 'arm64-v8a':
+            ba.elf_alignment(ndk_bin / 'llvm-readelf.exe', origen)
         destino = work / nombre
         ba.run(ndk_bin / 'llvm-strip.exe', '--strip-debug', '-o', destino, origen)
-        libs.append((f'lib/arm64-v8a/{nombre}', destino))
+        libs.append((f'lib/{args.abi}/{nombre}', destino))
 
     dex = compilar_dex(work, bt, target, jdk)
     crudo, alineado = work / 'raw.apk', work / 'aligned.apk'

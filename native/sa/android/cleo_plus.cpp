@@ -11,6 +11,7 @@
 #include "Core/FileLoader.h"
 #include "Core/General.h"
 #include "Core/Pools.h"
+#include "Vehicles/Heli.h"  // en 32 bits la reserva de vehiculos mide su hueco con CHeli
 #include "Core/Timer.h"
 #include "Core/World.h"
 #include "Core/player.h"

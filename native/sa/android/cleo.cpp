@@ -20,6 +20,7 @@
 #include "Text/text.h"
 #include "Core/Timer.h"
 #include "Core/Pools.h"
+#include "Vehicles/Heli.h"  // en 32 bits la reserva de vehiculos mide su hueco con CHeli
 #include "Vehicles/Vehicle.h"
 #include "Vehicles/handlingMgr.h"
 #include "cleo_interno.h"

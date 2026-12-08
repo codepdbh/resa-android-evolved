@@ -18,8 +18,8 @@ set(SDL2_SRC "${RAIZ}/upstream/SDL2" CACHE PATH "Fuentes de SDL2 (rama SDL2)")
 set(OPENAL_SRC "${RAIZ}/upstream/openal-soft" CACHE PATH "Fuentes de OpenAL Soft")
 set(RESA_CONAN "$ENV{USERPROFILE}/.conan2/p" CACHE PATH "Cache de paquetes de Conan 2 (ogg, vorbis)")
 
-if(NOT ANDROID OR NOT ANDROID_ABI STREQUAL "arm64-v8a")
-  message(FATAL_ERROR "Este CMake es solo para Android arm64-v8a (toolchain del NDK)")
+if(NOT ANDROID OR NOT ANDROID_ABI MATCHES "^(arm64-v8a|armeabi-v7a)$")
+  message(FATAL_ERROR "Este CMake es solo para Android arm64-v8a o armeabi-v7a (experimental), con el toolchain del NDK")
 endif()
 
 # Todo lo que acaba en libmain.so es codigo independiente de posicion
@@ -85,7 +85,11 @@ set(VORBISFILE_FOUND ON)
 add_library(pthread INTERFACE)
 
 # --- sa_modern ----------------------------------------------------------------------------------------------------------
-set(GTASA_PORT_ARCH "aarch64" CACHE STRING "" FORCE)
+if(ANDROID_ABI STREQUAL "armeabi-v7a")
+  set(GTASA_PORT_ARCH "armv7" CACHE STRING "" FORCE)
+else()
+  set(GTASA_PORT_ARCH "aarch64" CACHE STRING "" FORCE)
+endif()
 set(GTASA_PORT_VULKAN "off" CACHE STRING "" FORCE)
 set(GTASA_PORT_MOVIES "null" CACHE STRING "" FORCE)
 set(GTASA_PORT_USERTRACKS "null" CACHE STRING "" FORCE)

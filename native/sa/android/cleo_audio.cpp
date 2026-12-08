@@ -6,6 +6,7 @@
 // objeto, personaje o coche. Se pausan con el juego y suenan al volumen de efectos del menu.
 #include "Core/Camera.h"
 #include "Core/Pools.h"
+#include "Vehicles/Heli.h"  // en 32 bits la reserva de vehiculos mide su hueco con CHeli
 #include "Core/Timer.h"
 #include "FrontEnd/Frontend.h"
 #include "Objects/CutsceneObject.h"
