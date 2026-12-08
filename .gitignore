@@ -15,3 +15,6 @@ __pycache__/
 local.properties
 .gradle/
 /android/build/
+
+# Diseño de botones de assets/new dessing: no se publica (el APK lo toma al compilar en local)
+/assets/new dessing/

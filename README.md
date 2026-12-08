@@ -11,22 +11,34 @@ Adaptación nativa en desarrollo de **Grand Theft Auto: San Andreas** (PC, 2005)
 | --- | --- |
 | Auditoría de controles y assets táctiles | ✅ Hecho: 126 SVG, 378 PNG, 131 acciones semánticas y 29 perfiles contextuales |
 | Laboratorio táctil Android (Touch Lab) | ✅ APK ARM64 de pruebas, con editor de controles |
-| Auditoría del ejecutable y comparación de motores | ✅ Base elegida: ReSA ([docs](docs/ENGINE_COMPARISON.md)) |
+| Auditoría del ejecutable y comparación de motores | ✅ Base actual: [sa_modern](https://github.com/gtasa-pc-matching/sa_modern) (GPL-3.0), antes ReSA ([docs](docs/ENGINE_COMPARISON.md)) |
 | Ejecución independiente en Windows x86 (referencia) | ✅ Partida nueva, cinemática de introducción y CJ en Ganton, sin el exe original ([docs](docs/STANDALONE_STATUS.md)) |
-| Motor compilando para ARM64 | 🚧 En curso ([docs](docs/ARM64_PORT.md)) |
-| APK con el juego | ⏳ Pendiente |
+| Motor compilando para ARM64 | ✅ sa_modern con SDL2 y GLES2 ([docs](docs/ARM64_PORT.md)) |
+| APK con el juego | 🚧 Arranca y se juega en un Redmi Note 8: menús, partida nueva, cinemáticas, a pie y en bici |
+| Controles táctiles en el juego | 🚧 Mando virtual por contexto (a pie, combate, coche, moto, bici, barco, aire, tren), editor de posiciones, temas e importación de diseños propios |
+| HUD para móvil | 🚧 Radar arriba a la izquierda, HUD 1,3× y ayudas centradas |
+| Scripts CLEO | 🚧 `.cs` de `<datos>/cleo`: textos, formato, hilos, `cleo_call`, archivos y GXT propios (sin acceso a la memoria del exe de PC) |
 
-Todavía **no hay una versión jugable en Android**. El detalle de cada hito, con sus límites, está en [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+Es una versión **en pruebas**, todavía no una versión publicada. El detalle de cada hito, con sus límites, está en [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+
+## Capturas
+
+| | |
+| --- | --- |
+| ![Menú principal](docs/screenshots/menu.jpg) | ![Cinemática con botón para saltarla](docs/screenshots/cinematica.jpg) |
+| ![A pie, con el HUD y los controles táctiles](docs/screenshots/a_pie.jpg) | ![En bici, con un script CLEO de prueba en pantalla](docs/screenshots/bici_cleo.jpg) |
 
 ## Contenido del repositorio
 
 - `assets/`: controles táctiles propios (SVG editables, PNG, atlas, temas, layouts y previews) y la tipografía Inter ([OFL](assets/fonts/OFL.txt)).
+- `android_sa/` y `native/sa/`: el APK del juego (actividad SDL2, mando táctil, estado del juego para los controles y CLEO).
+- `patches/sa_modern/`: los cambios de este port sobre sa_modern (GPL-3.0).
 - `native/input/`: sistema de entrada táctil en C++20 (punteros independientes, ejes, cámara, repetición y cancelación).
 - `android/`: Touch Lab, el laboratorio Android para probar los perfiles táctiles.
 - `tools/` y `scripts/`: generación y validación de assets, compilación Android, auditoría del ejecutable, inventario de direcciones fijas, censo de errores ARM64 y lanzador de pruebas de escritorio sin foco.
 - `docs/`: auditorías, decisiones técnicas y resultados.
 
-El código del motor (rama `android-port` de ReSA) **todavía no se publica aquí**. ReSA y GTA Reversed no tienen licencia explícita, y el port aún depende de datos extraídos del ejecutable original. Véase [docs/ENGINE_COMPARISON.md](docs/ENGINE_COMPARISON.md#6-licencias-y-redistribución).
+El motor es sa_modern (GPL-3.0): no se copia aquí, se descarga aparte en `upstream/sa_modern` y se le aplican los parches de `patches/sa_modern/`. El trabajo anterior sobre ReSA no se publica: ReSA y GTA Reversed no tienen licencia explícita. Véase [docs/ENGINE_COMPARISON.md](docs/ENGINE_COMPARISON.md#6-licencias-y-redistribución).
 
 ## Compilar el laboratorio táctil
 

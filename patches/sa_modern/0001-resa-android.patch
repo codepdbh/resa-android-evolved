@@ -1,0 +1,416 @@
+diff --git a/port/linux/platform/osw_linux.cpp b/port/linux/platform/osw_linux.cpp
+index 56e8818..1c6ce43 100644
+--- a/port/linux/platform/osw_linux.cpp
++++ b/port/linux/platform/osw_linux.cpp
+@@ -616,8 +616,14 @@ void ListDialogModes(PortSelectionDialog *dialog)
+         snprintf(dialog->modes[i].label, sizeof(dialog->modes[i].label), "%d x %d x %d%s", modes[i].width,
+                  modes[i].height, modes[i].depth, kind);
+         dialog->modes[i].enabled = true;
++#ifdef __ANDROID__
++        // reSA: en Android, la resolucion nativa de la pantalla (el modo mas grande) en lugar de 800x600
++        if (modes[i].width * modes[i].height > modes[dialog->mode].width * modes[dialog->mode].height)
++            dialog->mode = i;
++#else
+         if (modes[i].width == 800 && modes[i].height == 600 && dialog->mode == 0)
+             dialog->mode = i;
++#endif
+     }
+     const int saved = SavedVideoMode(modes, dialog->numModes);
+     if (saved >= 0)
+diff --git a/port/linux/platform/win32.cpp b/port/linux/platform/win32.cpp
+index 0791b9d..4d40008 100644
+--- a/port/linux/platform/win32.cpp
++++ b/port/linux/platform/win32.cpp
+@@ -848,7 +848,7 @@ static ssize_t TextRead(void *cookie, char *buffer, size_t size)
+     return (ssize_t)out;
+ }
+ 
+-#if defined(__APPLE__)
++#if defined(__APPLE__) || defined(__ANDROID__)  // Bionic tambien tiene funopen y no fopencookie
+ // macOS has BSD's funopen where glibc has fopencookie (docs/macos-port.md#platform-layer)
+ static int TextReadBSD(void *cookie, char *buffer, int size)
+ {
+@@ -890,7 +890,7 @@ FILE *gtasa_fopen(const char *name, const char *mode)
+         return file;
+     TextReader *reader = new TextReader;
+     reader->file = file;
+-#if defined(__APPLE__)
++#if defined(__APPLE__) || defined(__ANDROID__)
+     FILE *text = funopen(reader, TextReadBSD, NULL, TextSeek, TextClose);
+ #else
+     cookie_io_functions_t functions = {TextRead, NULL, TextSeek, TextClose};
+diff --git a/port/linux/platform/window_sdl2.cpp b/port/linux/platform/window_sdl2.cpp
+index e7d288f..60428df 100644
+--- a/port/linux/platform/window_sdl2.cpp
++++ b/port/linux/platform/window_sdl2.cpp
+@@ -414,6 +414,11 @@ const char *NotAGameController(int index)
+ {
+     if (testPads && !SDL_JoystickIsVirtual(index))
+         return "not a virtual pad ($GTASA_PORT_TEST_PAD)";
++#ifdef __ANDROID__
++    // reSA: Android da como mando sensores sin VID/PID (el lector de huellas, uinput-fpc); un mando de verdad los tiene
++    if (SDL_JoystickGetDeviceVendor(index) == 0 && SDL_JoystickGetDeviceProduct(index) == 0)
++        return "no VID/PID (an Android sensor such as the fingerprint reader)";
++#endif
+     if (SDL_IsGameController(index))
+         return NULL;
+     if (SDL_JoystickGetDeviceType(index) != SDL_JOYSTICK_TYPE_UNKNOWN)
+diff --git a/src/Game/Control/script.cpp b/src/Game/Control/script.cpp
+index 645937e..c8ccaa2 100644
+--- a/src/Game/Control/script.cpp
++++ b/src/Game/Control/script.cpp
+@@ -2,6 +2,17 @@
+ #include "../Core/Camera.h"
+ #include "script.h"
+ #include "commands.h"
++
++#ifdef __ANDROID__
++// reSA Android Evolved: CLEO (native/sa/android/cleo.cpp)
++class CRunningScript;
++bool ResaCleoComando(CRunningScript *s, Int32 orden, Int8 *r);
++void ResaCleoOlvidar(CRunningScript *s);
++void ResaCleoReiniciar();
++void ResaCleoProcesar();
++bool ResaCleoEsScript(CRunningScript *s);
++const char *ResaCleoTexto(const char *clave);
++#endif
+ #include "../Animation/CutsceneMgr.h"
+ #include "../Audio/AudioEngine.h"
+ #include "carctrl.h"
+@@ -1280,6 +1291,10 @@ void CRunningScript::Init()
+ {
+     UInt16 loop;
+ 
++#ifdef __ANDROID__
++    ResaCleoOlvidar(this);
++#endif
++
+     strcpy(ScriptName, "noname");
+ 
+     BaseAddressOfThisScript = NULL;
+@@ -3547,6 +3562,9 @@ void CTheScripts::Init()
+     // calls the empty Flush. PC's script.obj has both copies (Flush's at 4634f0, Init's at 4650e0), so this unit called
+     // Init (the call is inferred from those copies)
+     CDecisionMakerTypes::GetDecisionMakerTypes()->Init();
++#ifdef __ANDROID__
++    ResaCleoReiniciar();
++#endif
+ }
+ 
+ 
+@@ -3963,6 +3981,14 @@ Int8 CRunningScript::ProcessOneCommand()
+     // a command's start. That script ends here as TERMINATE_THIS_SCRIPT ends it, with a line on stderr. (Android
+     // sends 2700 and up to its last handler, which has its 2700-2704; a command a handler doesn't have returns -1
+     // there and here, and the script carries on next frame)
++#ifdef __ANDROID__
++    // las ordenes de CLEO (0A8C en adelante) en los scripts de la carpeta cleo
++    {
++        Int8 ResultadoCleo;
++        if (ResaCleoComando(this, CurrentCommand, &ResultadoCleo))
++            return ResultadoCleo;
++    }
++#endif
+     if (CurrentCommand >= NUM_COMMANDS_PER_PROCESS_FUNCTION *
+                               (Int16)(sizeof(processCommandFuncs) / sizeof(processCommandFuncs[0])))
+     {
+@@ -4036,6 +4062,10 @@ void CTheScripts::Process()
+     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
+         return;
+ 
++#ifdef __ANDROID__
++    ResaCleoProcesar();
++#endif
++
+     CommandsExecuted = 0;
+     ScriptsUpdated = 0;
+     {
+diff --git a/src/Game/Core/dma.h b/src/Game/Core/dma.h
+index c66b04d..33c4d3c 100644
+--- a/src/Game/Core/dma.h
++++ b/src/Game/Core/dma.h
+@@ -122,17 +122,24 @@ inline Int64 ClFtol(float f)
+ // x's measured from the screen's right edge. Android's HUD is the touch widgets', which lay out on their own, so it has
+ // these and uses none. Player 1's armour, breath and health bars are BAR_HEIGHT apart plus a gap of 5, then 6;
+ // player 2's, below them in a co-op game, have gaps of 6 and 6.
+-#define HUD_PLAYERINFO_RIGHT_MARGIN 32.0f  // the clock's, the money's and the weapon icon's right edge
++#ifdef __ANDROID__
++// reSA: el bloque entero (reloj, arma, barras, dinero, estrellas) movido a la izquierda de los botones tactiles de
++// arriba a la derecha (pausa, camara), con la colocacion de PC entre sus partes
++#define HUD_PLAYERINFO_SHIFT_X 70.0f
++#else
++#define HUD_PLAYERINFO_SHIFT_X 0.0f
++#endif
++#define HUD_PLAYERINFO_RIGHT_MARGIN (32.0f + HUD_PLAYERINFO_SHIFT_X)  // the clock's, the money's and the weapon icon's right edge
+ #define HUD_PLAYERINFO_CLOCK_Y 22.0f
+ #define HUD_PLAYERINFO_MONEY_Y 89.0f
+ #define HUD_PLAYERINFO_NUMBERS_SCALE_X 0.55f  // the clock's and the money's font scale
+ #define HUD_PLAYERINFO_NUMBERS_SCALE_Y 1.1f
+ #define HUD_PLAYERINFO_BAR_HEIGHT 9.0f  // the health, armour and breath bars'
+-#define HUD_PLAYERINFO_ARMOUR_X 94.0f
++#define HUD_PLAYERINFO_ARMOUR_X (94.0f + HUD_PLAYERINFO_SHIFT_X)
+ #define HUD_PLAYERINFO_ARMOUR_Y 48.0f
+-#define HUD_PLAYERINFO_BREATH_X 94.0f
++#define HUD_PLAYERINFO_BREATH_X (94.0f + HUD_PLAYERINFO_SHIFT_X)
+ #define HUD_PLAYERINFO_BREATH_Y (HUD_PLAYERINFO_ARMOUR_Y + HUD_PLAYERINFO_BAR_HEIGHT + 5.0f)
+-#define HUD_PLAYERINFO_HEALTH_X 141.0f
++#define HUD_PLAYERINFO_HEALTH_X (141.0f + HUD_PLAYERINFO_SHIFT_X)
+ #define HUD_PLAYERINFO_HEALTH_Y (HUD_PLAYERINFO_BREATH_Y + HUD_PLAYERINFO_BAR_HEIGHT + 6.0f)
+ #define HUD_PLAYERINFO_HEALTH_BAR_WIDTH 109.0f  // at the default maximum health
+ #define HUD_PLAYERINFO_ARMOUR_BAR_WIDTH 62.0f
+@@ -147,7 +154,7 @@ inline Int64 ClFtol(float f)
+ #define HUD_PLAYERINFO_PLAYER2_WEAPON_Y 138.0f
+ #define HUD_PLAYERINFO_PLAYER2_WEAPON_X_OFFSET 111.0f  // in pixels, unscaled
+ // the wanted stars, right to left from HUD_PLAYERINFO_WANTED_X
+-#define HUD_PLAYERINFO_WANTED_X 29.0f
++#define HUD_PLAYERINFO_WANTED_X (29.0f + HUD_PLAYERINFO_SHIFT_X)
+ #define HUD_PLAYERINFO_WANTED_Y 114.0f
+ #define HUD_PLAYERINFO_WANTED_STAR_SPACING 18.0f
+ #define HUD_PLAYERINFO_WANTED_SCALE_X 0.605f
+diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
+index 715c6b5..631c30c 100644
+--- a/src/Game/FrontEnd/Frontend.cpp
++++ b/src/Game/FrontEnd/Frontend.cpp
+@@ -129,8 +129,14 @@ CMenuManager::CMenuManager()
+     m_field1ae8 = false;
+     OS_Language = LANG_ENGLISH;
+     m_PrefsLastUserTrackID = 0;
++#ifdef __ANDROID__
++    // reSA: en el movil se juega con el mando tactil (un mando virtual de SDL): camara con el stick derecho
++    m_ControlMethod = CONTROL_METHOD_JOYPAD;
++    CCamera::m_bUseMouse3rdPerson = false;
++#else
+     m_ControlMethod = 0;
+     CCamera::m_bUseMouse3rdPerson = true;
++#endif
+     ListSelection = 0;
+     m_MainMenu = true;
+     MousePosX = WinMousePosX;
+@@ -3267,7 +3273,11 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
+         m_PrefsMipMap = true;
+         m_PrefsAntiAliasing = 1;
+         m_PrefsAntiAliasingDisp = 1;
++#ifdef __ANDROID__
++        m_PrefsUseWideScreen = true;  // reSA: las pantallas de los moviles son panoramicas
++#else
+         m_PrefsUseWideScreen = false;
++#endif
+         m_PrefsShowLegend = false;
+         m_field24 = 0;
+         m_PrefsResolutionDisp = m_PrefsResolution;
+@@ -3276,7 +3286,11 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
+         m_PrefsShowSubtitles = false;
+         break;
+     case SCR_CONTROLLER_CONFIG_PC:
++#ifdef __ANDROID__
++        m_ControlMethod = CONTROL_METHOD_JOYPAD;  // reSA
++#else
+         m_ControlMethod = 0;
++#endif
+         MousePointerStateHelper.SetUpAndDownInverted(false);
+         CVehicle::m_bEnableMouseSteering = false;
+         CCamera::m_fMouseAccelHorzntl = MOUSE_ACCEL_DEFAULT;
+diff --git a/src/Game/FrontEnd/Radar.cpp b/src/Game/FrontEnd/Radar.cpp
+index 3368c7b..3f7ab50 100644
+--- a/src/Game/FrontEnd/Radar.cpp
++++ b/src/Game/FrontEnd/Radar.cpp
+@@ -44,6 +44,18 @@
+ #include <stdio.h>
+ #include "../Core/ModelIds.h"
+ 
++#ifdef __ANDROID__
++// reSA (pantalla panoramica): el HUD sin estirar. Su ancho de 640 se escala al ancho 4:3 de la altura de la pantalla, no
++// al de la pantalla entera: lo anclado a la derecha (HUD_RIGHT_X) sigue a la derecha y lo centrado (screenWidth / 2) en
++// el centro, con sus proporciones de PC
++#undef HUD_MULT_X
++#define RESA_HUD_ESCALA 1.3f
++#define HUD_MULT_X                                                                                                         ((RsGlobal.screenWidth * 3 > RsGlobal.screenHeight * 4 ? RsGlobal.screenHeight * (4.0f / 3.0f)                                                                                : (float)RsGlobal.screenWidth) /                                 DEFAULT_HUD_WIDTH * RESA_HUD_ESCALA)
++// y algo mas grande que en PC, que en un movil se ve de lejos y pequeno
++#undef HUD_MULT_Y
++#define HUD_MULT_Y ((float)RsGlobal.screenHeight / DEFAULT_HUD_HEIGHT * RESA_HUD_ESCALA)
++#endif
++
+ // The numbers left bare in this file (#4452) are Android's literals too: CRGBA colours and full alphas (255), the
+ // shapes the comments at their functions explain (DrawRadarMask's corners, ShowRadarTraceWithHeight's arrows,
+ // ClipRadarPoly's quads and the radar's corners as -1 to 1), CalculateBlipAlpha's fade (by 255 over 6 radar units, to
+diff --git a/src/Game/FrontEnd/Radar.h b/src/Game/FrontEnd/Radar.h
+index 6d17ec2..fd84bbf 100644
+--- a/src/Game/FrontEnd/Radar.h
++++ b/src/Game/FrontEnd/Radar.h
+@@ -20,7 +20,14 @@
+ // the radar's place on the 640 x 448 screen that SCALE_HUD_X and SCALE_HUD_Y scale from: its left edge, its top
+ // as a distance up from the screen's bottom, and its size. Real names unknown: Android's radar is the touch widget's
+ #define RADAR_LEFT 40.0f  // real name unknown
++#ifdef __ANDROID__
++// reSA: el radar arriba a la izquierda, como en los juegos de movil (su borde superior a 16 del de la pantalla); el
++// nombre de la zona sigue donde PC lo pone (RADAR_PC_BOTTOM_FROM_BOTTOM)
++#define RADAR_TOP_FROM_BOTTOM (SCREEN_HEIGHT / HUD_MULT_Y - 12.0f)  // con la escala del HUD de cada archivo
++#else
+ #define RADAR_TOP_FROM_BOTTOM 104.0f  // real name unknown
++#endif
++#define RADAR_PC_BOTTOM_FROM_BOTTOM 28.0f  // reSA: PC's 104 less the radar's 76
+ #define RADAR_WIDTH 94.0f  // real name unknown
+ #define RADAR_HEIGHT 76.0f  // real name unknown
+ 
+diff --git a/src/Game/FrontEnd/hud.cpp b/src/Game/FrontEnd/hud.cpp
+index 223e18d..39f2904 100644
+--- a/src/Game/FrontEnd/hud.cpp
++++ b/src/Game/FrontEnd/hud.cpp
+@@ -70,6 +70,18 @@ int IsInRange10To15(int n) // real name unknown: named from what it does; nothin
+ 
+ #include "../Control/darkel.h"
+ 
++#ifdef __ANDROID__
++// reSA (pantalla panoramica): el HUD sin estirar. Su ancho de 640 se escala al ancho 4:3 de la altura de la pantalla, no
++// al de la pantalla entera: lo anclado a la derecha (HUD_RIGHT_X) sigue a la derecha y lo centrado (screenWidth / 2) en
++// el centro, con sus proporciones de PC
++#undef HUD_MULT_X
++#define RESA_HUD_ESCALA 1.3f
++#define HUD_MULT_X                                                                                                         ((RsGlobal.screenWidth * 3 > RsGlobal.screenHeight * 4 ? RsGlobal.screenHeight * (4.0f / 3.0f)                                                                                : (float)RsGlobal.screenWidth) /                                 DEFAULT_HUD_WIDTH * RESA_HUD_ESCALA)
++// y algo mas grande que en PC, que en un movil se ve de lejos y pequeno
++#undef HUD_MULT_Y
++#define HUD_MULT_Y ((float)RsGlobal.screenHeight / DEFAULT_HUD_HEIGHT * RESA_HUD_ESCALA)
++#endif
++
+ // The file's .bss, defined last to first of the original's (baa388-bab213), as the precompiled header lays out the
+ // last defined first
+ CSprite2d CHud::Sprites[HUD_END];
+@@ -982,7 +994,7 @@ void CHud::DrawAreaName()
+                     CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_LIGHTBLUE, ZoneTextAlpha));
+ 
+                 CFont::PrintStringFromBottom(HUD_RIGHT_X(HUD_PLAYERINFO_RIGHT_MARGIN),
+-                                             HUD_BOTTOM_Y(RADAR_TOP_FROM_BOTTOM) + SCALE_HUD_Y(RADAR_HEIGHT), m_ZoneToPrint);
++                                             HUD_BOTTOM_Y(RADAR_PC_BOTTOM_FROM_BOTTOM), m_ZoneToPrint);
+                 CFont::SetSlant(0.0f);
+             }
+             else
+@@ -1095,7 +1107,8 @@ void CHud::DrawVehicleName()
+                 CFont::SetDropColor(CRGBA(0, 0, 0, VehicleNameTextAlpha));
+ 
+                 if (CTheScripts::bDisplayHud)
+-                    CFont::PrintString(HUD_RIGHT_X(HUD_PLAYERINFO_RIGHT_MARGIN), HUD_BOTTOM_Y(RADAR_TOP_FROM_BOTTOM),
++                    CFont::PrintString(HUD_RIGHT_X(HUD_PLAYERINFO_RIGHT_MARGIN),
++                                       HUD_BOTTOM_Y(RADAR_PC_BOTTOM_FROM_BOTTOM + RADAR_HEIGHT),  // reSA: PC's place
+                                        m_pVehicleNameToPrint);
+ 
+                 CFont::SetSlant(0.0f);
+diff --git a/src/Game/FrontEnd/hud.h b/src/Game/FrontEnd/hud.h
+index 74a5bd1..8ca1453 100644
+--- a/src/Game/FrontEnd/hud.h
++++ b/src/Game/FrontEnd/hud.h
+@@ -81,7 +81,13 @@ typedef enum
+ #define HUD_SMALL_TEXT_SCALE_X 0.3f  // real name unknown
+ #define HUD_SMALL_TEXT_SCALE_Y 0.7f  // real name unknown
+ // the weapon icon's left, as a part of the screen's width, to the left of HUD_PLAYERINFO_RIGHT_MARGIN
++#ifdef __ANDROID__
++// reSA: PC's 0.1734 of the screen's width is 111 of the HUD's 640 at 4:3; on a wide screen that put the weapon icon far
++// from the clock, so it's that much of the HUD's width here
++#define HUD_WEAPON_ICON_SCREEN_PART (SCALE_HUD_X(111.0f) / RsGlobal.screenWidth)
++#else
+ #define HUD_WEAPON_ICON_SCREEN_PART 0.17343046f  // real name unknown
++#endif
+ 
+ // DrawVitalStats' window: its left (in pixels, unscaled), top (from the bottom), width and height, then the lines in it
+ #define HUD_STATS_X 40.0f  // real name unknown
+@@ -139,8 +145,15 @@ typedef enum
+ // and how much of the offset moves it, the wrap's margin inside it, the extra drop in a widescreen cutscene, its
+ // alpha, its fade time (ms, at twice the speed), how long it stays (its lines plus HUD_HELP_EXTRA_SECONDS seconds, or
+ // HUD_HELP_QUICK_TIME ms for a quick one) and its font scale
++#ifdef __ANDROID__
++// reSA: los mensajes de ayuda centrados arriba, bajo el boton de editar los controles (el radar esta arriba a la
++// izquierda y los botones tactiles a los lados)
++#define HUD_HELP_BOX_X (RsGlobal.screenWidth * 0.5f / HUD_MULT_X - HUD_HELP_BOX_WIDTH * 0.5f)
++#define HUD_HELP_BOX_Y 42.0f
++#else
+ #define HUD_HELP_BOX_X 34.0f  // real name unknown
+ #define HUD_HELP_BOX_Y 28.0f  // real name unknown
++#endif
+ #define HUD_HELP_BOX_WIDTH 200.0f  // real name unknown
+ #define HUD_HELP_BOX_Y_OFFSET 150.0f  // real name unknown
+ #define HUD_HELP_BOX_OFFSET_SCALE 0.6f  // real name unknown
+diff --git a/src/Game/Renderer/Draw.cpp b/src/Game/Renderer/Draw.cpp
+index b982fa8..d65b708 100644
+--- a/src/Game/Renderer/Draw.cpp
++++ b/src/Game/Renderer/Draw.cpp
+@@ -35,8 +35,9 @@ float CDraw::CalculateAspectRatio()
+     {
+         // both arms are the same, but the original still reads m_WideScreenOn on this path, which only identical arms
+         // give (CCamera::AvoidTheGeometry has identical arms on m_PrefsUseWideScreen, docs/symptoms 2026-11-09-0313)
+-        if (TheCamera.m_WideScreenOn)
+-            ms_fAspectRatio = WIDESCREEN_ASPECTRATIO;
++        // reSA (pantalla panoramica): la relacion de la pantalla real (19.5:9 en un movil, 21:9...), no 16:9 fijo
++        if (RsGlobal.screenWidth > 0 && RsGlobal.screenHeight > 0)
++            ms_fAspectRatio = (float)RsGlobal.screenWidth / (float)RsGlobal.screenHeight;
+         else
+             ms_fAspectRatio = WIDESCREEN_ASPECTRATIO;
+     }
+diff --git a/src/Game/SaveLoad/savegame_overlay.cpp b/src/Game/SaveLoad/savegame_overlay.cpp
+index 2a0b712..b9bc2d9 100644
+--- a/src/Game/SaveLoad/savegame_overlay.cpp
++++ b/src/Game/SaveLoad/savegame_overlay.cpp
+@@ -1343,6 +1343,11 @@ bool CGarages::Load()
+     return true;
+ }
+ 
++#ifdef __ANDROID__
++// reSA Android Evolved: CLEO (native/sa/android/cleo.cpp)
++bool ResaCleoEsScript(CRunningScript *s);
++#endif
++
+ // unlike Android's, no data fences, no mission script or its area, no streamed scripts, no script resources and no odd
+ // job state, and the global variables go in 51200-byte pieces
+ void CTheScripts::Save()
+@@ -1460,7 +1465,11 @@ void CTheScripts::Save()
+     pCurrActiveScript = pActiveScripts;
+     while (pCurrActiveScript)
+     {
+-        if (!pCurrActiveScript->bIsThisAStreamedScript && pCurrActiveScript->ScriptBrainType == -1)
++        if (!pCurrActiveScript->bIsThisAStreamedScript && pCurrActiveScript->ScriptBrainType == -1
++#ifdef __ANDROID__
++            && !ResaCleoEsScript(pCurrActiveScript)  // CLEO: no se guardan, arrancan de nuevo al cargar
++#endif
++        )
+             NumberOfActiveScripts++;
+         pCurrActiveScript = pCurrActiveScript->pNext;
+     }
+@@ -1473,7 +1482,11 @@ void CTheScripts::Save()
+ 
+     while (pCurrActiveScript)
+     {
+-        if (!pCurrActiveScript->bIsThisAStreamedScript && pCurrActiveScript->ScriptBrainType == -1)
++        if (!pCurrActiveScript->bIsThisAStreamedScript && pCurrActiveScript->ScriptBrainType == -1
++#ifdef __ANDROID__
++            && !ResaCleoEsScript(pCurrActiveScript)  // CLEO: no se guardan, arrancan de nuevo al cargar
++#endif
++        )
+         {
+             ScriptIndex = GetScriptIndexFromPointer(pCurrActiveScript);
+             CGenericGameStorage::SaveDataToWorkBuffer(&ScriptIndex, sizeof(ScriptIndex));
+diff --git a/src/Game/Text/text.cpp b/src/Game/Text/text.cpp
+index 7322239..6b2edd3 100644
+--- a/src/Game/Text/text.cpp
++++ b/src/Game/Text/text.cpp
+@@ -732,12 +732,24 @@ void CText::Unload(bool8 bKeepMissionText)
+     }
+ }
+ 
++#ifdef __ANDROID__
++const char *ResaCleoTexto(const char *clave);  // los textos de CLEO (0ADF), native/sa/android/cleo.cpp
++#endif
++
+ char *CText::Get(const char *Ident)
+ {
+     char *pReturnText;
+     Bool8 Found = false;
+     char ErrorString[GXT_ERROR_STRING_LENGTH];
+ 
++#ifdef __ANDROID__
++    {
++        const char *Cleo = ResaCleoTexto(Ident);
++        if (Cleo)
++            return (char *)Cleo;
++    }
++#endif
++
+     if (Ident[0] == ' ' || Ident[0] == 0)
+     {
+         sprintf(ErrorString, "");

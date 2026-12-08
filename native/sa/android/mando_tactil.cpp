@@ -1,0 +1,72 @@
+// reSA Android Evolved: el mando tactil. La capa de botones (MandoTactil.java) dibuja las disposiciones de
+// assets/controls y manda aqui su estado; aqui se vuelca en un mando virtual de SDL (SDL_JoystickAttachVirtualEx, del
+// tipo game controller), que el juego toma como un mando mas (window_sdl2.cpp: PortPadEnumerate, sus botones en el
+// orden de un mando de PS2 por USB, el que espera InitDefaultControlConfigJoyPad).
+#include <SDL.h>
+#include <android/log.h>
+#include <jni.h>
+
+extern "C" int resa_contexto_juego();
+
+namespace {
+SDL_Joystick* mando = NULL;
+}
+
+// Desde SDL_main, antes del juego: el mando existe ya cuando el juego enumera los suyos, asi es el primero
+extern "C" void resa_mando_tactil_crear()
+{
+    if (SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) != 0) {
+        __android_log_print(ANDROID_LOG_ERROR, "reSA", "mando tactil: SDL_InitSubSystem: %s", SDL_GetError());
+        return;
+    }
+    SDL_VirtualJoystickDesc desc;
+    SDL_zero(desc);
+    desc.version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION;
+    desc.type = SDL_JOYSTICK_TYPE_GAMECONTROLLER;
+    desc.naxes = SDL_CONTROLLER_AXIS_MAX;
+    desc.nbuttons = SDL_CONTROLLER_BUTTON_DPAD_RIGHT + 1;
+    desc.vendor_id = 0x5245;  // "RE"
+    desc.product_id = 0x5341;  // "SA"
+    desc.name = "reSA mando tactil";
+    int dispositivo = SDL_JoystickAttachVirtualEx(&desc);
+    if (dispositivo < 0 || !(mando = SDL_JoystickOpen(dispositivo))) {
+        __android_log_print(ANDROID_LOG_ERROR, "reSA", "mando tactil: %s", SDL_GetError());
+        mando = NULL;
+        return;
+    }
+    SDL_JoystickSetVirtualAxis(mando, SDL_CONTROLLER_AXIS_TRIGGERLEFT, -32768);
+    SDL_JoystickSetVirtualAxis(mando, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, -32768);
+    __android_log_print(ANDROID_LOG_INFO, "reSA", "mando tactil: mando virtual %d listo", dispositivo);
+}
+
+// ejes: izquierdo x, y, derecho x, y (-1..1) y gatillos izquierdo, derecho (0..1); botones: bit i = SDL_CONTROLLER_BUTTON i
+extern "C" JNIEXPORT void JNICALL Java_org_resa_evolved_MandoTactil_nativeEstado(JNIEnv* env, jclass, jfloatArray ejes,
+                                                                                jint botones)
+{
+    if (!mando)
+        return;
+    float valores[6] = {0, 0, 0, 0, 0, 0};
+    env->GetFloatArrayRegion(ejes, 0, 6, valores);
+    for (int i = 0; i < 6; i++) {
+        float v = valores[i] < -1 ? -1 : valores[i] > 1 ? 1 : valores[i];
+        // los gatillos de un mando virtual van de -32768 (suelto) a 32767 (a fondo): SDL los pasa a 0..32767
+        if (i >= SDL_CONTROLLER_AXIS_TRIGGERLEFT)
+            SDL_JoystickSetVirtualAxis(mando, i, (Sint16)(-32768 + (v < 0 ? 0 : v) * 65535));
+        else
+            SDL_JoystickSetVirtualAxis(mando, i, (Sint16)(v * 32767));
+    }
+    for (int i = 0; i <= SDL_CONTROLLER_BUTTON_DPAD_RIGHT; i++)
+        SDL_JoystickSetVirtualButton(mando, i, (botones >> i) & 1);
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_org_resa_evolved_MandoTactil_nativeContexto(JNIEnv*, jclass)
+{
+    return mando ? resa_contexto_juego() : 0;
+}
+
+extern "C" int resa_idioma_juego();
+
+extern "C" JNIEXPORT jint JNICALL Java_org_resa_evolved_MandoTactil_nativeIdioma(JNIEnv*, jclass)
+{
+    return mando ? resa_idioma_juego() : -1;
+}
