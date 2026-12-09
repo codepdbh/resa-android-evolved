@@ -56,6 +56,14 @@ final class MandoTactil extends View {
         return "aim".equals(accion) || "target_lock".equals(accion);
     }
 
+    /** Apuntar se queda pulsado solo con armas de distancia (fuego, arrojadizas, la camara): sin arma o cuerpo a cuerpo
+     *  se apunta mientras se sostiene, porque apuntar ahi es la guardia de pelea, en la que los botones golpean y no se
+     *  sube a vehiculos (un roce lo dejaba puesto hasta la pausa). */
+    private boolean conmuta(Control c) {
+        return alternable(c.accion) && disposicion != null && (disposicion.equals("combat#" + CLASE_FUEGO)
+            || disposicion.equals("combat#" + CLASE_LANZAR) || disposicion.equals("combat#" + CLASE_CAMARA));
+    }
+
     /** Botones desde los que, arrastrando el dedo, tambien se mueve la camara (disparar y apuntar con un pulgar). */
     private static boolean conCamara(String accion) {
         switch (accion) {
@@ -570,7 +578,10 @@ final class MandoTactil extends View {
                 if (!c.soltar) c.hastaMs = 0;
                 c.desdeMs = ahora;
                 vibrar();
-                if (alternable(c.accion)) c.extraActivo = !c.extraActivo;
+                if (conmuta(c)) c.extraActivo = !c.extraActivo;
+                // subir o bajar de un vehiculo suelta el apuntado que se quedo puesto
+                if ("enter_vehicle".equals(c.accion) || "exit_vehicle".equals(c.accion))
+                    for (Control o : controles) if (alternable(o.accion)) o.extraActivo = false;
                 if (c.boton == TECLA_ESC) tecla(111 /* KeyEvent.KEYCODE_ESCAPE */);
                 if (c.extra != null && c.extra.alternar) c.extraActivo = !c.extraActivo;
             }
@@ -989,7 +1000,7 @@ final class MandoTactil extends View {
                     continue;
                 }
                 // "release": solo al levantar el dedo; el resto mientras esta abajo, y una pulsacion corta minima
-                boolean pulsado = alternable(c.accion) ? c.extraActivo
+                boolean pulsado = conmuta(c) ? c.extraActivo
                     : c.soltar ? c.puntero < 0 && c.hastaMs > ahora : c.puntero >= 0 || c.hastaMs > ahora;
                 if (pulsado && alternable(c.accion)) apuntando = true;
                 if (!pulsado) continue;
