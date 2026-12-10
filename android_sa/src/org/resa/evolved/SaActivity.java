@@ -96,7 +96,10 @@ public final class SaActivity extends SDLActivity {
         android.content.SharedPreferences ajustes = getSharedPreferences("mando_tactil", MODE_PRIVATE);
         try {
             android.system.Os.setenv("RESA_RESOLUCION", String.valueOf(ajustes.getInt("resolucion", 100)), true);
-            android.system.Os.setenv("GTASA_PORT_FRAMELIMITER", ajustes.getInt("limite", 30) == 30 ? "1" : "0", true);
+            // 60 fps por defecto; el jugador lo cambia a 30 en el editor del mando
+            int limite = ajustes.getInt("limite", 60);
+            android.system.Os.setenv("GTASA_PORT_FRAMELIMITER", limite == 30 ? "1" : "0", true);
+            android.system.Os.setenv("RESA_FRAMELIMIT", String.valueOf(limite), true);
         } catch (android.system.ErrnoException e) {
             android.util.Log.e("reSA", "calidad", e);
         }

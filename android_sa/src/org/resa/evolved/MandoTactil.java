@@ -239,7 +239,7 @@ final class MandoTactil extends View {
     private final List<Extra> extras = new ArrayList<>();
     private boolean mostrarFps;
     // la camara: tactil (como raton) o como stick; apuntar fijando objetivo (stick) o libre (mira, raton)
-    private boolean camaraTactil, apuntadoFijo;
+    private boolean camaraTactil, apuntadoFijo, invertirY;
     private float restoX, restoY;
     private float fps;
     private long ultimoFps;
@@ -258,6 +258,8 @@ final class MandoTactil extends View {
         mostrarFps = ajustes.getBoolean("fps", false);
         camaraTactil = ajustes.getBoolean("camara_tactil", true);
         apuntadoFijo = ajustes.getBoolean("apuntado_fijo", true);
+        // la camara en vertical al reves de como la mueve el juego con el raton: subir el dedo baja la vista
+        invertirY = ajustes.getBoolean("invertir_y", true);
         cargarExtras();
         texto.setColor(Color.WHITE);
         texto.setTextAlign(Paint.Align.CENTER);
@@ -583,6 +585,8 @@ final class MandoTactil extends View {
                 if ("enter_vehicle".equals(c.accion) || "exit_vehicle".equals(c.accion))
                     for (Control o : controles) if (alternable(o.accion)) o.extraActivo = false;
                 if (c.boton == TECLA_ESC) tecla(111 /* KeyEvent.KEYCODE_ESCAPE */);
+                // saltar la escena: ademas de A, Intro (el juego acepta las dos, CCutsceneMgr::IsCutsceneSkipButtonBeingPressed)
+                if ("skip_cutscene".equals(c.accion)) tecla(66 /* KeyEvent.KEYCODE_ENTER */);
                 if (c.extra != null && c.extra.alternar) c.extraActivo = !c.extraActivo;
             }
             return true;
@@ -1024,6 +1028,7 @@ final class MandoTactil extends View {
             // apuntando con "fijar objetivo", el deslizamiento es el stick derecho (cambia de objetivo); si no, la camara
             // gira como con un raton: lo deslizado, sin aceleracion ni saltos entre fotogramas
             raton = camaraTactil && !(apuntando && apuntadoFijo);
+            if (invertirY) camaraDY = -camaraDY;
             if (raton) {
                 float u = 2.4f * sensibilidad / Math.max(1, escala);
                 restoX += camaraDX * u;
@@ -1375,7 +1380,9 @@ final class MandoTactil extends View {
                 () -> { camaraTactil = !camaraTactil; ajustes.edit().putBoolean("camara_tactil", camaraTactil).apply(); }));
             botones.add(new Pildora(Textos.t(apuntadoFijo ? Textos.APUNTADO_FIJO : Textos.APUNTADO_LIBRE), apuntadoFijo,
                 () -> { apuntadoFijo = !apuntadoFijo; ajustes.edit().putBoolean("apuntado_fijo", apuntadoFijo).apply(); }));
-            int resolucion = ajustes.getInt("resolucion", 100), limite = ajustes.getInt("limite", 30);
+            botones.add(new Pildora(String.format(Textos.t(Textos.INVERTIR_Y), Textos.t(invertirY ? Textos.SI : Textos.NO)),
+                invertirY, () -> { invertirY = !invertirY; ajustes.edit().putBoolean("invertir_y", invertirY).apply(); }));
+            int resolucion = ajustes.getInt("resolucion", 100), limite = ajustes.getInt("limite", 60);
             botones.add(new Pildora(String.format(Textos.t(Textos.RESOLUCION), resolucion), false, () -> {
                 int[] pasos = {100, 85, 75, 67, 50};
                 int i = 0;

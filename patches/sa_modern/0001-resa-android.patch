@@ -148,7 +148,7 @@ index 0791b9d..f956410 100644
  #else
      cookie_io_functions_t functions = {TextRead, NULL, TextSeek, TextClose};
 diff --git a/port/linux/platform/window_sdl2.cpp b/port/linux/platform/window_sdl2.cpp
-index e7d288f..b83293a 100644
+index e7d288f..4779b49 100644
 --- a/port/linux/platform/window_sdl2.cpp
 +++ b/port/linux/platform/window_sdl2.cpp
 @@ -414,6 +414,11 @@ const char *NotAGameController(int index)
@@ -207,6 +207,27 @@ index e7d288f..b83293a 100644
      state->wheel = wheelSinceRead;
      wheelSinceRead = 0;
      memset(state->buttons, 0, sizeof(state->buttons));
+@@ -1205,6 +1234,20 @@ int PortPadEnumerate()
+                 SDL_JoystickGetProduct(pad.joystick), JoystickTypeName(SDL_JoystickGetType(pad.joystick)),
+                 pad.controller ? "a game controller" : "a joystick");
+     }
++#ifdef __ANDROID__
++    // reSA: el mando tactil (5245:5341, mando_tactil.cpp) va siempre el primero: el juego solo juega con el mando 0, y
++    // Android puede anunciar antes otros dispositivos como mando (un control remoto, "Slipstream remote"), con los que
++    // los botones de la pantalla no hacian nada
++    for (size_t k = 1; k < pads.size(); k++) {
++        if (SDL_JoystickGetVendor(pads[k].joystick) == 0x5245 && SDL_JoystickGetProduct(pads[k].joystick) == 0x5341) {
++            Pad tactil = pads[k];
++            pads.erase(pads.begin() + k);
++            pads.insert(pads.begin(), tactil);
++            fprintf(stderr, "SDL2: el mando tactil pasa a ser el pad 0 (habia %d antes)\n", (int)k);
++            break;
++        }
++    }
++#endif
+     return (int)pads.size();
+ }
+ 
 diff --git a/src/Game/Control/script.cpp b/src/Game/Control/script.cpp
 index 645937e..c8ccaa2 100644
 --- a/src/Game/Control/script.cpp
@@ -388,6 +409,55 @@ index 715c6b5..631c30c 100644
          MousePointerStateHelper.SetUpAndDownInverted(false);
          CVehicle::m_bEnableMouseSteering = false;
          CCamera::m_fMouseAccelHorzntl = MOUSE_ACCEL_DEFAULT;
+diff --git a/src/Game/FrontEnd/Frontend_PC.cpp b/src/Game/FrontEnd/Frontend_PC.cpp
+index 2fbb564..096bf68 100644
+--- a/src/Game/FrontEnd/Frontend_PC.cpp
++++ b/src/Game/FrontEnd/Frontend_PC.cpp
+@@ -445,6 +445,17 @@ LONG WriteRegistryString(const char *name, const char *value);
+ 
+ int32 GetFrameLimit()
+ {
++#ifdef __ANDROID__
++    // reSA: el limite que elige el editor del mando (SaActivity lo pasa en $RESA_FRAMELIMIT), por encima del menu
++    static int32 resaLimite = -2;
++    if (resaLimite == -2)
++    {
++        const char *v = getenv("RESA_FRAMELIMIT");
++        resaLimite = v ? atoi(v) : -1;
++    }
++    if (resaLimite > 0)
++        return resaLimite;
++#endif
+     if (ChosenFrameLimit < 0)
+     {
+         char value[16];
+@@ -2514,6 +2525,26 @@ void CMenuManager::UserInput()
+             }
+         }
+ 
++#ifdef __ANDROID__
++        // reSA: MouseInBounds se queda en la ultima opcion por la que paso el raton, y nadie la borra al salir de ella:
++        // con el dedo, un toque en un sitio vacio activaba la ultima opcion resaltada. Fuera de toda opcion, el clic no
++        // elige nada
++        if (CPad::GetPad(0)->GetLeftMouseButtonJustUp() && MouseInBounds == STANDARD_MENU_ITEM &&
++            CurrentScreen != SCR_MAP)
++        {
++            bool encima = false;
++            for (Int8 i = 0; i < NUM_MENU_ENTRIES && !encima; i++)
++            {
++                if (aScreens[CurrentScreen].m_aEntries[i].m_nAction == MENUOPT_NONE ||
++                    aScreens[CurrentScreen].m_aEntries[i].m_nAction == MENU_SUBTITLE)
++                    continue;
++                encima = MousePosY > StretchY(aScreens[CurrentScreen].m_aEntries[i].m_nY) &&
++                         MousePosY < StretchY(aScreens[CurrentScreen].m_aEntries[i].m_nY + MENU_OPTION_HOVER_HEIGHT);
++            }
++            if (!encima)
++                MouseInBounds = NO_SELECTION;
++        }
++#endif
+         if (CPad::GetPad(0)->GetLeftMouseButtonJustUp())
+         {
+             switch (MouseInBounds)
 diff --git a/src/Game/FrontEnd/Radar.cpp b/src/Game/FrontEnd/Radar.cpp
 index 3368c7b..3f7ab50 100644
 --- a/src/Game/FrontEnd/Radar.cpp

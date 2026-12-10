@@ -9,6 +9,7 @@
 #include "Animation/CutsceneMgr.h"
 #include "Weapons/WeaponInfo.h"
 #include "Core/Camera.h"
+#include "Control/script.h"
 
 // Los valores que lee MandoTactil.java (CONTEXTO_*)
 enum {
@@ -31,6 +32,14 @@ extern "C" int resa_contexto_juego()
         return CONTEXTO_NINGUNO;
     if (CCutsceneMgr::IsCutsceneRunning())
         return CONTEXTO_CINEMATICA;
+    // las escenas de las misiones hechas con el script (skip_cutscene_start): tambien se saltan
+    // (CRunningScript::Process, CCutsceneMgr::IsCutsceneSkipButtonBeingPressed)
+    // (los scripts viven en un vector fijo: la lista se lee sin cerrojo desde la interfaz, con un tope por si cambia a
+    // medio recorrer)
+    int vueltas = 0;
+    for (CRunningScript *s = CTheScripts::pActiveScripts; s && vueltas < 256; s = s->pNext, vueltas++)
+        if (s->EndOfScriptedCutscenePC)
+            return CONTEXTO_CINEMATICA;
     CPlayerPed *ped = FindPlayerPed();
     if (!ped)
         return CONTEXTO_NINGUNO;
