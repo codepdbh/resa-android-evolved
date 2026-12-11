@@ -18,7 +18,7 @@ final class Textos {
         MODS = 48, MODS_TITULO = 49, MOD_EN_MARCHA = 50, MOD_EN_MARCHA_N = 51, MOD_TERMINADO = 52, MOD_PARADO = 53,
         MOD_PLUGIN = 54, MOD_NO_LEIDO = 55, MOD_SIN_ARRANCAR = 56, MOD_HIJO = 57, MOD_NINGUNO = 58, CERRAR = 59,
         MOD_RESUMEN = 60, MODLOADER = 61, ML_RESUMEN = 62, ML_NINGUNO = 63, ML_REINICIO = 64,
-        INVERTIR_Y = 65;
+        INVERTIR_Y = 65, FALTA_ARCHIVO = 66;
 
     private static final String[][] TEXTOS = {
         { // ingles
@@ -44,7 +44,8 @@ final class Textos {
             "ModLoader · %s", "%1$d models/textures · %2$d data files · %3$d CLEO scripts",
             "No mods in the modloader folder (one subfolder per mod)",
             "Mods are loaded when the game starts: restart it after adding or removing one",
-            "Invert camera (vertical): %s"
+            "Invert camera (vertical): %s",
+            "The game data is missing a file:\n%s\n\nCopy the full GTA San Andreas 1.0 PC folder again."
         },
         { // frances
             "Modifier les commandes · %s", "Glissez une commande pour la déplacer · touchez-la pour la régler",
@@ -70,7 +71,8 @@ final class Textos {
             "ModLoader · %s", "%1$d modèles/textures · %2$d fichiers de données · %3$d scripts CLEO",
             "Aucun mod dans le dossier modloader (un sous-dossier par mod)",
             "Les mods se chargent au lancement du jeu : relancez-le après en avoir ajouté ou retiré un",
-            "Inverser la caméra (vertical) : %s"
+            "Inverser la caméra (vertical) : %s",
+            "Il manque un fichier dans les données du jeu :\n%s\n\nCopiez à nouveau le dossier complet de GTA San Andreas 1.0 PC."
         },
         { // aleman
             "Steuerung bearbeiten · %s", "Element ziehen zum Verschieben · antippen zum Einstellen",
@@ -96,7 +98,8 @@ final class Textos {
             "ModLoader · %s", "%1$d Modelle/Texturen · %2$d Datendateien · %3$d CLEO-Skripte",
             "Keine Mods im Ordner modloader (ein Unterordner pro Mod)",
             "Mods werden beim Spielstart geladen: nach dem Hinzufügen oder Entfernen neu starten",
-            "Kamera umkehren (vertikal): %s"
+            "Kamera umkehren (vertikal): %s",
+            "In den Spieldaten fehlt eine Datei:\n%s\n\nKopiere den vollständigen Ordner von GTA San Andreas 1.0 (PC) erneut."
         },
         { // italiano
             "Modifica comandi · %s", "Trascina un comando per spostarlo · toccalo per regolarlo",
@@ -122,7 +125,8 @@ final class Textos {
             "ModLoader · %s", "%1$d modelli/texture · %2$d file di dati · %3$d script CLEO",
             "Nessun mod nella cartella modloader (una sottocartella per mod)",
             "I mod si caricano all'avvio del gioco: riavvialo dopo averne aggiunto o tolto uno",
-            "Inverti telecamera (verticale): %s"
+            "Inverti telecamera (verticale): %s",
+            "Manca un file nei dati del gioco:\n%s\n\nCopia di nuovo la cartella completa di GTA San Andreas 1.0 per PC."
         },
         { // espanol
             "Editar controles · %s", "Arrastra un control para moverlo · tócalo para ajustarlo", "+ Añadir botón",
@@ -147,7 +151,8 @@ final class Textos {
             "ModLoader · %s", "%1$d modelos/texturas · %2$d archivos de datos · %3$d scripts CLEO",
             "No hay mods en la carpeta modloader (una subcarpeta por mod)",
             "Los mods se cargan al abrir el juego: reinícialo después de añadir o quitar uno",
-            "Invertir cámara (vertical): %s"
+            "Invertir cámara (vertical): %s",
+            "Falta un archivo en los datos del juego:\n%s\n\nVuelve a copiar la carpeta completa del GTA San Andreas 1.0 de PC."
         },
     };
 

@@ -86,9 +86,17 @@ final class InformeFallos {
     static void ofrecer(Activity actividad, Runnable luego) {
         String tipo = leer(marca("fallo"), 64).trim();
         olvidarFallo();
+        // el juego se cerro al leer un archivo que falta (FORTIFY: fread/fgets sobre NULL): decir cual
+        String mensaje = Textos.t(Textos.FALLO_TEXTO) + (tipo.isEmpty() ? "" : "\n\n(" + tipo + ")");
+        String cola = leerCola(registro(), 4000);
+        int i = cola.lastIndexOf("ultimo archivo que no se encontro: ");
+        if ("SIGABRT".equals(tipo) && i >= 0 && cola.contains("null FILE*")) {
+            String archivo = cola.substring(i + 35).split("\n")[0].trim();
+            mensaje = String.format(Textos.t(Textos.FALTA_ARCHIVO), archivo) + "\n\n" + mensaje;
+        }
         new AlertDialog.Builder(actividad)
             .setTitle(Textos.t(Textos.FALLO_TITULO))
-            .setMessage(Textos.t(Textos.FALLO_TEXTO) + (tipo.isEmpty() ? "" : "\n\n(" + tipo + ")"))
+            .setMessage(mensaje)
             .setPositiveButton(Textos.t(Textos.ENVIAR_GITHUB), (d, w) -> abrirIssue(actividad, tipo))
             .setNeutralButton(Textos.t(Textos.COMPARTIR), (d, w) -> compartir(actividad))
             .setNegativeButton(Textos.t(Textos.AHORA_NO), (d, w) -> luego.run())

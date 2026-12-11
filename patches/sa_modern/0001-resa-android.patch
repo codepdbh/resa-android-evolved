@@ -41,10 +41,21 @@ index b53d082..8b6caf6 100644
      return sizeof(void *) == 4 ? "32-bit" : "64-bit";
  #endif
 diff --git a/port/linux/platform/osw_linux.cpp b/port/linux/platform/osw_linux.cpp
-index 56e8818..aeeb186 100644
+index 56e8818..dbac34a 100644
 --- a/port/linux/platform/osw_linux.cpp
 +++ b/port/linux/platform/osw_linux.cpp
-@@ -234,6 +234,10 @@ static int32 FrameLimitInUse()
+@@ -67,6 +67,10 @@ IUnknown *graphBuilder;
+ bool8 bGammaSaved;
+ int32 PC_Scratch[4096];
+ uint32 gGameState;
++#ifdef __ANDROID__
++// reSA: el estado del juego para el informe de un fallo (native/sa/android/sdl_main.cpp, Fallo)
++extern "C" unsigned resa_estado_juego() { return (unsigned)gGameState; }
++#endif
+ psGlobalType PsGlobal;
+ RwUInt32 dwTotalVideoMemory = 256u << 20;  // what GetVideoModeStringArray_ weighs a mode against
+ RwBool bWindowActive;
+@@ -234,6 +238,10 @@ static int32 FrameLimitInUse()
  // osw.cpp's WaitForFrameLimit (#4932, GTA_FIXES), on CLOCK_MONOTONIC: each frame starts 1000 / limit ms after the one
  // before, sleeping to the last millisecond or two and spinning through those; a frame late by more than a frame
  // starts the count again; uncapped, no wait
@@ -55,7 +66,7 @@ index 56e8818..aeeb186 100644
  static void WaitForFrameLimit()
  {
      static unsigned long long next;
-@@ -616,12 +620,35 @@ void ListDialogModes(PortSelectionDialog *dialog)
+@@ -616,12 +624,35 @@ void ListDialogModes(PortSelectionDialog *dialog)
          snprintf(dialog->modes[i].label, sizeof(dialog->modes[i].label), "%d x %d x %d%s", modes[i].width,
                   modes[i].height, modes[i].depth, kind);
          dialog->modes[i].enabled = true;
@@ -91,7 +102,23 @@ index 56e8818..aeeb186 100644
  }
  
  }  // namespace
-@@ -2101,6 +2128,9 @@ int main(int argc, char **argv)
+@@ -1855,6 +1886,7 @@ int main(int argc, char **argv)
+     if (!PortSelectDataDirectory(&argc, argv))
+         return 1;
+ 
++#ifndef __ANDROID__  // reSA: en Android el manejador de sdl_main.cpp (Fallo) ya esta puesto y saca la pila con nombres
+     {
+         // on a stack of its own, as a crash may be the stack's
+         static char crashStack[65536];
+@@ -1872,6 +1904,7 @@ int main(int argc, char **argv)
+         sigaction(SIGFPE, &action, NULL);
+         sigaction(SIGABRT, &action, NULL);
+     }
++#endif
+     PortHangWatchdogStart(DescribeGameForHang);
+ 
+     if (!PortWindowInitialise())
+@@ -2101,6 +2134,9 @@ int main(int argc, char **argv)
              case GS_PLAYING_GAME: {
                  if (bRWInitialised) {  // the frame limit (#4932)
                      WaitForFrameLimit();
@@ -102,7 +129,7 @@ index 56e8818..aeeb186 100644
                  }
                  if (rateTrace)
 diff --git a/port/linux/platform/win32.cpp b/port/linux/platform/win32.cpp
-index 0791b9d..f956410 100644
+index 0791b9d..352f952 100644
 --- a/port/linux/platform/win32.cpp
 +++ b/port/linux/platform/win32.cpp
 @@ -848,7 +848,7 @@ static ssize_t TextRead(void *cookie, char *buffer, size_t size)
@@ -114,13 +141,18 @@ index 0791b9d..f956410 100644
  // macOS has BSD's funopen where glibc has fopencookie (docs/macos-port.md#platform-layer)
  static int TextReadBSD(void *cookie, char *buffer, int size)
  {
-@@ -881,16 +881,31 @@ static int TextClose(void *cookie)
+@@ -881,16 +881,45 @@ static int TextClose(void *cookie)
      return result;
  }
  
 +#ifdef __ANDROID__
 +// reSA Android Evolved: el modloader (native/sa/android/modloader.cpp) da el archivo de un mod que sustituye a ese
 +const char *resa_modloader_sustituto(const char *ruta);
++
++// el ultimo archivo que el juego quiso leer y no estaba: el informe de un fallo lo dice (sdl_main.cpp, Fallo), porque
++// el juego no comprueba muchos de sus fopen y se cae en el fread o fgets siguiente
++static char resaNoEncontrado[512];
++const char *resa_ultimo_no_encontrado() { return resaNoEncontrado; }
 +#endif
 +
  FILE *gtasa_fopen(const char *name, const char *mode)
@@ -133,6 +165,15 @@ index 0791b9d..f956410 100644
 +            ruta = sustituto;
 +    }
 +    FILE *file = fopen(ruta.c_str(), mode);
++    if (!file && !strchr(mode, 'w') && !strchr(mode, 'a')) {
++        // al registro, los primeros (el juego busca a proposito algunos que pueden faltar)
++        static int avisos;
++        snprintf(resaNoEncontrado, sizeof(resaNoEncontrado), "%s", ruta.c_str());
++        if (avisos < 40) {
++            avisos++;
++            fprintf(stderr, "fopen: no se encuentra %s\n", ruta.c_str());
++        }
++    }
 +#else
      FILE *file = fopen(ResolvePath(name).c_str(), mode);
 +#endif
@@ -148,7 +189,7 @@ index 0791b9d..f956410 100644
  #else
      cookie_io_functions_t functions = {TextRead, NULL, TextSeek, TextClose};
 diff --git a/port/linux/platform/window_sdl2.cpp b/port/linux/platform/window_sdl2.cpp
-index e7d288f..4779b49 100644
+index e7d288f..9ea59c2 100644
 --- a/port/linux/platform/window_sdl2.cpp
 +++ b/port/linux/platform/window_sdl2.cpp
 @@ -414,6 +414,11 @@ const char *NotAGameController(int index)
@@ -228,6 +269,210 @@ index e7d288f..4779b49 100644
      return (int)pads.size();
  }
  
+@@ -1236,7 +1279,40 @@ bool PortPadGetInfo(int index, PortPadInfo *info)
+     return true;
+ }
+ 
++#ifdef __ANDROID__
++static bool LeerPad(int index, PortPadState *state);
++
++// reSA: el pad 0 es el mando tactil (PortPadEnumerate lo pone el primero), y a el se suman los demas mandos: un mando
++// fisico (Bluetooth o USB) juega a la vez que la pantalla, sea cual sea el orden en que Android los anuncie. Los botones
++// se suman; de cada eje, el mas empujado, si pasa de un margen (un dispositivo que no es mando de verdad, como un
++// control remoto, no mueve a CJ con su ruido)
+ bool PortPadGetState(int index, PortPadState *state)
++{
++    if (!LeerPad(index, state))
++        return false;
++    if (index != 0)
++        return true;
++    for (int k = 1; k < (int)pads.size(); k++) {
++        PortPadState otro;
++        if (!pads[k].controller || !LeerPad(k, &otro))
++            continue;
++        for (int b = 0; b < PORT_PAD_BUTTONS; b++)
++            state->buttons[b] |= otro.buttons[b];
++        for (int e = 0; e < PORT_PAD_AXES; e++) {
++            int v = otro.axes[e];
++            if ((v > 8000 || v < -8000) && (v > 0 ? v : -v) > (state->axes[e] > 0 ? state->axes[e] : -state->axes[e]))
++                state->axes[e] = v;
++        }
++        if (state->pov == 0xffffffffu)
++            state->pov = otro.pov;
++    }
++    return true;
++}
++
++static bool LeerPad(int index, PortPadState *state)
++#else
++bool PortPadGetState(int index, PortPadState *state)
++#endif
+ {
+     memset(state, 0, sizeof(*state));
+     state->pov = 0xffffffffu;
+diff --git a/port/linux/renderer/RWMBR/SDK/rq/RenderQueue.cpp b/port/linux/renderer/RWMBR/SDK/rq/RenderQueue.cpp
+index 00da9a8..9e44327 100644
+--- a/port/linux/renderer/RWMBR/SDK/rq/RenderQueue.cpp
++++ b/port/linux/renderer/RWMBR/SDK/rq/RenderQueue.cpp
+@@ -12,6 +12,7 @@
+ bool IsLowSpecDevice();
+ // defined in OS_AND/ANDMain.cpp
+ extern "C" int IsAndroidPaused;
++extern "C" int AndroidGLReleased;
+ 
+ // PC: the commands are the selected backend's (RQBackend.h, #4685), but for rqFree and rqCopy, this file's
+ void RQ_Command_rqFree(char *&qData);
+@@ -198,7 +199,7 @@ void RenderQueue::Finish()
+ // kill, each stored before the main thread's PortRenderQueueWake
+ static bool GraphicsThreadHasWork()
+ {
+-    return __atomic_load_n(&KillGraphicsThread, __ATOMIC_SEQ_CST) ||
++    return __atomic_load_n(&KillGraphicsThread, __ATOMIC_SEQ_CST) || __atomic_load_n(&IsAndroidPaused, __ATOMIC_SEQ_CST) ||
+            __atomic_load_n(&renderQueue->flushQueue, __ATOMIC_SEQ_CST) ||
+            __atomic_load_n(&renderQueue->finishQueue, __ATOMIC_SEQ_CST) ||
+            __atomic_load_n(&renderQueue->renderPointer, __ATOMIC_SEQ_CST) <
+@@ -214,9 +215,11 @@ unsigned int GraphicsThread(void *data)
+         if (IsAndroidPaused)
+         {
+             OS_ThreadUnmakeCurrent();
+-            while (IsAndroidPaused)
++            __atomic_store_n(&AndroidGLReleased, 1, __ATOMIC_SEQ_CST);
++            while (__atomic_load_n(&IsAndroidPaused, __ATOMIC_SEQ_CST))
+                 OS_ThreadSleep(10000);
+             OS_ThreadMakeCurrent();
++            __atomic_store_n(&AndroidGLReleased, 0, __ATOMIC_SEQ_CST);
+         }
+         bool processed = renderQueue->Process();
+         if (renderQueue->flushQueue)
+diff --git a/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Misc.cpp b/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Misc.cpp
+index f93a5cc..b03992c 100644
+--- a/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Misc.cpp
++++ b/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Misc.cpp
+@@ -6,6 +6,20 @@
+ const char *rqVendor;
+ const char *rqRenderer;
+ 
++#ifdef __ANDROID__
++#include <stdio.h>
++// one whole extension name in the space-separated list (strstr would take GL_EXT_texture_compression_s3tc_srgb for
++// GL_EXT_texture_compression_s3tc)
++static bool HasExtension(const char *extensions, const char *name)
++{
++    size_t length = strlen(name);
++    for (const char *at = extensions; at && (at = strstr(at, name)) != NULL; at += length)
++        if ((at == extensions || at[-1] == ' ') && (at[length] == ' ' || at[length] == 0))
++            return true;
++    return false;
++}
++#endif
++
+ void RQ_Command_rqInit(char *&qData)
+ {
+     glGetError();
+@@ -18,6 +32,8 @@ void RQ_Command_rqInit(char *&qData)
+     rqRenderer = strdup(glRenderer);
+ 
+     const char *extensions = (const char *)glGetString(GL_EXTENSIONS);
++    if (!extensions)
++        extensions = "";
+ 
+     // PC: a desktop GPU's caps (docs/linux-port.md's Android differences, item 9): none of Android's Adreno 320,
+     // Mali, slow-GPU or low-memory branches, and the 24-bit depth, packed depth-stencil and RGBA8 render targets that
+@@ -29,8 +45,22 @@ void RQ_Command_rqInit(char *&qData)
+     if (strstr(extensions, "GL_NV_depth_nonlinear"))
+         RQCaps[RQC_NonLinearZ] = true;
+ 
++#ifdef __ANDROID__
++    // Android: DXT only with all of DXT1, 3 and 5 (GL_EXT_texture_compression_dxt1 alone has no DXT3/5, and the PC's
++    // .txd use all three: they were drawn white); else the textures are decoded to 16 bits as they load
++    if (HasExtension(extensions, "GL_EXT_texture_compression_s3tc") ||
++        (HasExtension(extensions, "GL_EXT_texture_compression_dxt1") &&
++         HasExtension(extensions, "GL_ANGLE_texture_compression_dxt3") &&
++         HasExtension(extensions, "GL_ANGLE_texture_compression_dxt5")))
++        RQCaps[RQC_DXT] = true;
++    if (getenv("RESA_SIN_DXT"))
++        RQCaps[RQC_DXT] = false;
++    // tightly packed rows (16-bit mips 1 or 2 pixels wide)
++    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
++#else
+     if (strstr(extensions, "GL_EXT_texture_compression_dxt1") || strstr(extensions, "GL_EXT_texture_compression_s3tc"))
+         RQCaps[RQC_DXT] = true;
++#endif
+ 
+     if (strstr(extensions, "GL_AMD_compressed_ATC_texture"))
+         RQCaps[RQC_ATC] = true;
+@@ -38,6 +68,12 @@ void RQ_Command_rqInit(char *&qData)
+     if (strstr(extensions, "GL_IMG_texture_compression_pvrtc"))
+         RQCaps[RQC_PVR] = true;
+ 
++#ifdef __ANDROID__
++    fprintf(stderr, "renderer: %s / %s, texturas: DXT %s, ATC %s, PVR %s\n", glVendor ? glVendor : "?",
++            glRenderer ? glRenderer : "?", RQCaps[RQC_DXT] ? "si" : "no (se descomprimen)", RQCaps[RQC_ATC] ? "si" : "no",
++            RQCaps[RQC_PVR] ? "si" : "no");
++#endif
++
+     RQCaps[RQC_RenderRGBA8] = true;
+ 
+     if (strstr(extensions, "GL_EXT_texture_filter_anisotropic"))
+diff --git a/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Texture.cpp b/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Texture.cpp
+index d1b734a..2db6608 100644
+--- a/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Texture.cpp
++++ b/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Texture.cpp
+@@ -18,6 +18,11 @@ void ATCConvertFromDXT5(int w, int h, void *data);
+ // defined in gl2toes2
+ void wrapped_glCompressedTexImage2D(GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height,
+                                     GLsizei imageSize, const void *data);
++#ifdef __ANDROID__
++#include <stdio.h>
++// defined in DXTTextureSwizzler.cpp: the format DXT textures are given to the GPU in, from RQCaps
++void dxtSwizzler_GetNativeFormat();
++#endif
+ 
+ struct ES2Resource
+ {
+@@ -479,7 +484,28 @@ void RQ_Command_rqTextureMip(char *&qData)
+                 int newSize = (RQMax((int)physX, 8) * RQMax((int)physY, 8) * 4 + 7) / 8;
+                 size = newSize;
+             }
++#ifdef __ANDROID__
++            // a GPU that says it has DXT and still refuses it (the texture would be drawn white): from here on the
++            // DXT textures are decoded as they load, and this one too
++            bool dxt = RQHasCap(RQC_DXT) && !RQHasCap(RQC_ATC) && tex->GetFormat() >= TF_DXT1 &&
++                       tex->GetFormat() <= TF_DXT5;
++            if (dxt)
++                while (glGetError() != GL_NO_ERROR)
++                {
++                }
++#endif
+             glCompressedTexImage2D(GL_TEXTURE_2D, level, info.type, physX, physY, 0, size, imgData);
++#ifdef __ANDROID__
++            GLenum error = dxt ? glGetError() : GL_NO_ERROR;
++            if (error != GL_NO_ERROR)
++            {
++                fprintf(stderr, "renderer: la GPU rechaza DXT (0x%x, formato 0x%x %ux%u): se descomprimen\n", error,
++                        info.type, physX, physY);
++                RQCaps[RQC_DXT] = false;
++                dxtSwizzler_GetNativeFormat();
++                wrapped_glCompressedTexImage2D(GL_TEXTURE_2D, level, info.type, physX, physY, size, imgData);
++            }
++#endif
+         }
+     }
+     else
+diff --git a/port/linux/renderer/glue/rwmbr_os.cpp b/port/linux/renderer/glue/rwmbr_os.cpp
+index 0fd9de2..3e24a53 100644
+--- a/port/linux/renderer/glue/rwmbr_os.cpp
++++ b/port/linux/renderer/glue/rwmbr_os.cpp
+@@ -38,6 +38,9 @@ void emu_ShaderListPrebuild();
+ extern "C" int skipFrame = 0;
+ // OS_AND/ANDMain.cpp's: the GL thread waits while the activity is paused; a PC window never pauses it
+ extern "C" int IsAndroidPaused = 0;
++// reSA (Android): 1 while the GL thread has let go of the context for a pause (sdl_main.cpp waits for it, so that SDL
++// can free the old EGLSurface and the GL thread takes the new one on resume)
++extern "C" int AndroidGLReleased = 0;
+ 
+ // The game's mobile quality setting (Android's Visuals, 0 to 3). PC has none: 0, so the driver takes none of its
+ // mobile-only effects (docs/linux-port.md#what-not-to-take-from-android, the quality gates)
 diff --git a/src/Game/Control/script.cpp b/src/Game/Control/script.cpp
 index 645937e..c8ccaa2 100644
 --- a/src/Game/Control/script.cpp

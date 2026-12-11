@@ -14,7 +14,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <ucontext.h>
 #include <unistd.h>
+
+// del motor: el estado del juego y el ultimo archivo que no encontro (osw_linux.cpp, win32.cpp); weak por si faltan
+extern "C" unsigned resa_estado_juego() __attribute__((weak));
+extern "C" const char* resa_ultimo_no_encontrado() __attribute__((weak));
 
 int gtasa_main(int argc, char** argv);
 
@@ -90,12 +95,44 @@ _Unwind_Reason_Code Paso(struct _Unwind_Context* contexto, void* datos) {
     return pila->n < 48 ? _URC_NO_REASON : _URC_END_OF_STACK;
 }
 
-void Fallo(int senal, siginfo_t* info, void*) {
+// una direccion como modulo+desplazamiento y su funcion, si dladdr la conoce
+void Direccion(const char* etiqueta, void* dir) {
     char t[512];
+    Dl_info d = {};
+    if (dir && dladdr(dir, &d) && d.dli_fname) {
+        const char* modulo = strrchr(d.dli_fname, '/');
+        snprintf(t, sizeof(t), "  %s %s+0x%lx %s\n", etiqueta, modulo ? modulo + 1 : d.dli_fname,
+                 (unsigned long)((char*)dir - (char*)d.dli_fbase), d.dli_sname ? d.dli_sname : "");
+    } else {
+        snprintf(t, sizeof(t), "  %s %p\n", etiqueta, dir);
+    }
+    Escribir(t);
+}
+
+void Fallo(int senal, siginfo_t* info, void* contexto) {
+    char t[640];
     const char* nombre = senal == SIGSEGV ? "SIGSEGV" : senal == SIGABRT ? "SIGABRT" : senal == SIGBUS ? "SIGBUS"
                        : senal == SIGFPE ? "SIGFPE" : senal == SIGILL ? "SIGILL" : "?";
-    snprintf(t, sizeof(t), "\n*** FALLO: senal %d (%s), direccion %p ***\n", senal, nombre, info ? info->si_addr : nullptr);
+    snprintf(t, sizeof(t), "\n*** FALLO: senal %d (%s), direccion %p, estado del juego %d ***\n", senal, nombre,
+             info ? info->si_addr : nullptr, resa_estado_juego ? (int)resa_estado_juego() : -1);
     Escribir(t);
+    // el ultimo archivo que no se encontro: un fread o fgets sobre un archivo que falta acaba aqui (FORTIFY)
+    const char* falta = resa_ultimo_no_encontrado ? resa_ultimo_no_encontrado() : nullptr;
+    if (falta && falta[0]) {
+        snprintf(t, sizeof(t), "  ultimo archivo que no se encontro: %s\n", falta);
+        Escribir(t);
+    }
+    // donde se rompio: el contador de programa y la vuelta, del contexto de la senal (no dependen del desenrollado)
+    if (contexto) {
+        const ucontext_t* uc = static_cast<const ucontext_t*>(contexto);
+#if defined(__aarch64__)
+        Direccion("pc", reinterpret_cast<void*>(uc->uc_mcontext.pc));
+        Direccion("lr", reinterpret_cast<void*>(uc->uc_mcontext.regs[30]));
+#elif defined(__arm__)
+        Direccion("pc", reinterpret_cast<void*>(uc->uc_mcontext.arm_pc));
+        Direccion("lr", reinterpret_cast<void*>(uc->uc_mcontext.arm_lr));
+#endif
+    }
     Pila pila = {};
     _Unwind_Backtrace(Paso, &pila);
     for (int i = 0; i < pila.n; i++) {
@@ -157,12 +194,26 @@ void PortHangWaitForUser(bool waiting);
 
 // En segundo plano SDL deja el hilo del juego parado en SDL_PollEvent hasta volver: no es un cuelgue, y el watchdog
 // de sa_modern no debe contarlo (escribia un hang-*.txt cada vez que se cambiaba de app mas de 10 s)
+extern "C" int IsAndroidPaused;
+extern "C" int AndroidGLReleased;
+void PortRenderQueueWake();
+
 static int VigiaSegundoPlano(void*, SDL_Event* evento) {
     static volatile int fuera = 0;
     if (evento->type == SDL_APP_WILLENTERBACKGROUND) {
+        // El hilo de render suelta el contexto GL antes de que Android destruya la superficie; si no, al volver
+        // seguiria dibujando en la vieja (BufferQueue abandonada: pantalla negra)
+        __atomic_store_n(&IsAndroidPaused, 1, __ATOMIC_SEQ_CST);
+        PortRenderQueueWake();
+        for (int i = 0; i < 200 && !__atomic_load_n(&AndroidGLReleased, __ATOMIC_SEQ_CST); i++)
+            usleep(5000);
+        if (!__atomic_load_n(&AndroidGLReleased, __ATOMIC_SEQ_CST))
+            fprintf(stderr, "pausa: el hilo de render no solto el contexto GL a tiempo\n");
         if (__atomic_exchange_n(&fuera, 1, __ATOMIC_ACQ_REL) == 0)
             PortHangWaitForUser(true);
     } else if (evento->type == SDL_APP_DIDENTERFOREGROUND) {
+        // la superficie nueva ya existe (SDLActivity reanuda solo con ella lista): el hilo de render la toma
+        __atomic_store_n(&IsAndroidPaused, 0, __ATOMIC_SEQ_CST);
         if (__atomic_exchange_n(&fuera, 0, __ATOMIC_ACQ_REL) == 1)
             PortHangWaitForUser(false);
     }
@@ -170,6 +221,13 @@ static int VigiaSegundoPlano(void*, SDL_Event* evento) {
 }
 
 extern "C" __attribute__((visibility("default"))) int SDL_main(int argc, char** argv) {
+    // El motor solo arranca una vez por proceso (SaActivity.onDestroy cierra el proceso); si aun asi vuelve, mejor
+    // salir que fallar con "Android only supports one window"
+    static int vueltas = 0;
+    if (vueltas++ > 0) {
+        __android_log_print(ANDROID_LOG_WARN, "reSA", "SDL_main otra vez en el mismo proceso: se cierra");
+        _exit(0);
+    }
     RedirigirSalida();
     CarpetaUsuario(argc, argv);
     PrepararLog();

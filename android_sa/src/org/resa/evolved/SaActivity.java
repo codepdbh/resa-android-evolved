@@ -50,6 +50,14 @@ public final class SaActivity extends SDLActivity {
         super.onPause();
     }
 
+    // El motor no puede arrancar dos veces en el mismo proceso: su estado (y la ventana de SDL, "Android only
+    // supports one window") sigue vivo. Si Android destruye la actividad, el proceso se va con ella
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        android.os.Process.killProcess(android.os.Process.myPid());
+    }
+
     private static final int PEDIR_CONTROLES = 4701;
     private MandoTactil mando;
 

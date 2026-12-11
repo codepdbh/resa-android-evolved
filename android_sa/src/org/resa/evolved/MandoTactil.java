@@ -258,8 +258,8 @@ final class MandoTactil extends View {
         mostrarFps = ajustes.getBoolean("fps", false);
         camaraTactil = ajustes.getBoolean("camara_tactil", true);
         apuntadoFijo = ajustes.getBoolean("apuntado_fijo", true);
-        // la camara en vertical al reves de como la mueve el juego con el raton: subir el dedo baja la vista
-        invertirY = ajustes.getBoolean("invertir_y", true);
+        // la camara en vertical al reves; la opcion "Invertir vista" del juego va en cada partida guardada, esta la suma
+        invertirY = ajustes.getBoolean("invertir_y", false);
         cargarExtras();
         texto.setColor(Color.WHITE);
         texto.setTextAlign(Paint.Align.CENTER);
